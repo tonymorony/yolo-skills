@@ -51,15 +51,10 @@ Use the project's spec format (the one sibling specs follow; fall back to Overvi
 - Every number carries its reason in the rationale: why this value and not half or double.
 - Every computed figure has a formula, a tie rule, rounding, bounds and units, plus a worked example with real numbers under the rule.
 - Every domain noun is a glossary term, defined before first use, with one meaning. A new term goes to the user as a proposal (term, definition, aliases, example) before it enters the spec. A glossary definition says what the term is in one or two sentences and cites the rule IDs. It does not copy the conditions of a rule, because a copy drifts when the rule changes.
+- Name each step, slice and release by its place or by what it delivers, such as "the position step" or "the import on the profile page". A reader then follows the spec with no map of the numbers. A slice number belongs only in the pull request title, the branch and the ticket (step 3). A new step name is a glossary term, and its number is the alias.
 - Every Edge Case cites the rule it applies; every Open Question follows the open-question rules at the end of this file.
-- The spec opens with an **In short** section, for a human reader such as a designer or a reviewer. It comes before the Overview and has three parts:
-  1. One intro line: the section is for a human reader, each line cites the rule that it summarises, and the Business Rules decide.
-  2. A **Flow** line: the path of the user through the screens, in order, with arrows. For example: "sign in → onboarding step 1 → upload a file → check the filled fields → Save → the next step". EARS gives each response but not the order, so the Flow line carries the order.
-  3. Up to ten bullets in the EARS form (Easy Approach to Requirements Syntax): "When <trigger>, the <system> shall <response>", "While <state>, …", "If <unwanted case>, then … shall …". One bullet names each slice. One bullet states what the feature does not do.
 
-  The section states no rule of its own. Each line cites the rule it summarises, so the ripple check finds the line when the rule changes. Keep to the moments a reader needs to follow the feature; the Business Rules hold every case. Name a step or a term of another spec by a pointer to that spec, not a copy.
-
-Done when: the grid maps onto rule and edge-case IDs with no orphan cell, no sentence lacks a ledger entry, and each line of In short cites a rule.
+Done when: the grid maps onto rule and edge-case IDs with no orphan cell, and no sentence lacks a ledger entry.
 
 ## 5. Red-team
 
@@ -106,7 +101,7 @@ A search for words finds only rows that repeat the edit. A stale row often share
 
 Then run the **diff check**: read the diff against the version before this step. Only the intended lines may change. Restore any lost line. A scripted edit, a merge and a conflict resolution lose lines most often.
 
-Then run the **lint**: `python3 -I <this skill's folder>/spec_lint.py <spec>` from the repository root. It reports duplicate, dangling and out-of-order IDs, code citations with line numbers, missing paths, and changed rules that are too long. In a stack, add `--upper <branch>` for each higher slice and `--since <commit before your edit>`. Fix each report, or name it at the gate.
+Then run the **lint**: `python3 -I <this skill's folder>/spec_lint.py <spec>` from the repository root. It reports duplicate, dangling and out-of-order IDs, steps and slices named by number, code citations with line numbers, missing paths, and changed rules that are too long. In a stack, add `--upper <branch>` for each higher slice and `--since <commit before your edit>`. Fix each report, or name it at the gate.
 
 After a rebase, or when you take over commits from another session, re-read each commit. Check its content against the current spec and glossary. A patch that applies cleanly can still state an old decision.
 
@@ -158,7 +153,6 @@ Every text this skill produces follows Simplified Technical English (ASD-STE100)
 - **Describe**: say what a thing does, what it costs, and what it cannot do. Leave praise and blame out.
 - Define a term before its second use. Take domain words from the project glossary, and read it before naming a domain concept.
 - Keep technical items exact: file paths, rule IDs, identifiers, commands, numbers, prices and quoted text.
-- The EARS bullets of In short use "shall", as EARS does. Everywhere else, follow STE.
 - Spell as the project spells. In an Argus project that is British English (Copy constraints in `.argus/project.md`).
 - Name the noun again when a pronoun could point to two nouns. After "the tickets" and "the team", write "the tickets", not "them".
 - Text a person reads in the app also follows the project's copy rules. In a spec, write the rule the copy must meet; the exact words are the design's call.
