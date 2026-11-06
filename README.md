@@ -9,6 +9,16 @@ Personal agent skills for Claude Code.
 
 ## Install
 
+As a plugin, in Claude Code (2.1.275 or later):
+
+```
+/plugin install yolo-skills --marketplace tonymorony/yolo-skills
+```
+
+The plugin names the skills `yolo-skills:bulletproof-specs` and `yolo-skills:spec-review`.
+
+As symlinks, from a local clone (edits take effect at once, with no plugin update):
+
 ```sh
 git clone git@github.com:tonymorony/yolo-skills.git ~/devel/yolo-skills
 ln -s ~/devel/yolo-skills/skills/bulletproof-specs ~/.claude/skills/bulletproof-specs

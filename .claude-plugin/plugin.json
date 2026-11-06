@@ -1,0 +1,11 @@
+{
+  "name": "yolo-skills",
+  "version": "1.0.0",
+  "description": "Spec writing and design review skills: bulletproof-specs and spec-review",
+  "author": {
+    "name": "Anton Lysakov"
+  },
+  "skills": [
+    "./skills/"
+  ]
+}

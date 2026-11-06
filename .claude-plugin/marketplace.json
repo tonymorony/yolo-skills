@@ -1,0 +1,15 @@
+{
+  "name": "yolo-skills",
+  "description": "Personal agent skills for Claude Code",
+  "owner": {
+    "name": "Anton Lysakov"
+  },
+  "plugins": [
+    {
+      "name": "yolo-skills",
+      "source": "./",
+      "description": "Spec writing and design review skills: bulletproof-specs and spec-review",
+      "version": "1.0.0"
+    }
+  ]
+}
