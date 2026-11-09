@@ -5,7 +5,7 @@ Personal agent skills for Claude Code.
 | Skill | What it does |
 |---|---|
 | [`bulletproof-specs`](skills/bulletproof-specs/SKILL.md) | Writes or hardens a product spec until an adversarial reviewer finds nothing: ground, grid, draft, red-team, grill, apply, repeat, gate. Nothing is pushed before the gate. |
-| [`spec-review`](skills/spec-review/SKILL.md) | Reviews a design pull request against the spec it builds: splits the spec into atoms, traces them to the page, runs five lenses (Letter, Reason, Figures, Ripple, Claims), reproduces each finding, and posts one GitHub review only after the gate. |
+| [`spec-review`](skills/spec-review/SKILL.md) | Reviews a design pull request against the spec it builds: splits the spec into atoms, traces them to the page, runs six lenses (Letter, Reason, Figures, Ripple, Claims, UX) as clean passes or parallel subagents by the size of the diff, reviews a stack on shared ground, reproduces each finding, and posts one GitHub review only after the gate. |
 
 ## Install
 

@@ -7,6 +7,13 @@ A design pull request is **on spec** when every spec atom it touches holds on th
 
 The loop: **ground → atomise → trace → lenses → reproduce → report → gate**.
 
+## Scale
+
+Every review runs every step and every lens. The **tier** sets only how the lenses run, so the cost follows the risk of the diff. Choose it from the diff before step 1 and name it in the report.
+
+- **Light**: the PR's own delta changes 30 lines or fewer, or changes only text (a note, a copy string, a changelog entry, a class), and adds no screen state. The lenses run in this session, one after another, each as a clean pass that rereads its inputs from disk.
+- **Full**: every other PR. The lenses run as parallel subagents (step 4).
+
 ## 1. Ground
 
 Collect every source in this session, into the session scratchpad, never into the repo:
@@ -46,9 +53,9 @@ Done when: every hunk of the diff maps to an atom, or is marked unsourced or mec
 
 ## 4. Lenses
 
-Run the five lenses in [`LENSES.md`](LENSES.md): Letter, Reason, Figures, Ripple, Claims. Give each one to a fresh subagent, all in parallel, with the prompt in that file, the pinned spec, the ledger with its trace, the diff and the full files. A fresh agent reads as a reviewer does, without the context of steps 1–3. With no subagents, or past the subagent limit, run the lenses one after another, each as a clean pass.
+Run the lenses in [`LENSES.md`](LENSES.md): Letter, Reason, Figures, Ripple, Claims, plus UX when the PR changes what a member sees on a screen. On the full tier, give each one to a fresh subagent, all in parallel, on the model that file names, with its prompt, the pinned spec, the ledger with its trace, the diff and the full files. A fresh agent reads as a reviewer does, without the context of steps 1–3. On the light tier, or with no subagents, run them one after another, each as a clean pass.
 
-Done when: all five lenses have returned findings or "nothing found" with the atoms they checked, and the Figures lens shows its arithmetic.
+Done when: every lens has returned findings or "nothing found" with the atoms it checked, in the shape `LENSES.md` sets, and the Figures lens shows its arithmetic.
 
 ## 5. Reproduce
 
@@ -89,4 +96,10 @@ gh api repos/<owner>/<repo>/pulls/<n>/reviews --input <scratch>/review.json
 
 ## Several PRs
 
-To review several PRs, give each one to its own agent, which runs steps 1–6 and returns its report as its final message (the harness keeps subagents from writing report files). You then reproduce every High and Medium finding yourself and run the gate for each PR.
+A set of PRs, such as a stack or PRs that build one spec, is one review with shared ground. This session stays the only coordinator: it spawns every lens agent itself, and no agent spawns another, so no context grows with other agents' reports and screenshots.
+
+1. **Ground once.** One shared folder holds each spec, its ledger and each ticket. One folder per PR holds its diff and its files at the head SHA. Every lens prompt points at these paths.
+2. **Bottom up.** Order the PRs parent before child, and choose each PR's tier. Review the lowest PR first.
+3. **Known findings.** After each PR's reproduce step, add its surviving findings to `known-findings.md` in the shared folder, each with its atom, `file:line` and PR. Every later lens prompt includes this file. A defect already in it is cited as "from #n" and not derived again.
+4. **One agent per lens.** On the full tier, give each lens one agent for every PR at the same level of the stack, returning findings per PR. Light PRs run their lenses as clean passes in this session.
+5. Reproduce every High and Medium finding yourself, then report and gate each PR on its own.
