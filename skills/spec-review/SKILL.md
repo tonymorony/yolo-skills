@@ -53,7 +53,7 @@ Done when: every hunk of the diff maps to an atom, or is marked unsourced or mec
 
 ## 4. Lenses
 
-Run the lenses in [`LENSES.md`](LENSES.md): Letter, Reason, Figures, Ripple, Claims, plus UX when the PR changes what a member sees on a screen. On the full tier, give each one to a fresh subagent, all in parallel, on the model that file names, with its prompt, the pinned spec, the ledger with its trace, the diff and the full files. A fresh agent reads as a reviewer does, without the context of steps 1–3. On the light tier, or with no subagents, run them one after another, each as a clean pass.
+Run the lenses in [`LENSES.md`](LENSES.md): Letter, Reason, Figures, Ripple, Claims, plus UX when the PR changes what a user sees on a screen. On the full tier, give each one to a fresh subagent, all in parallel, on the model that file names, with its prompt, the pinned spec, the ledger with its trace, the diff and the full files. A fresh agent reads as a reviewer does, without the context of steps 1–3. On the light tier, or with no subagents, run them one after another, each as a clean pass.
 
 Done when: every lens has returned findings or "nothing found" with the atoms it checked, in the shape `LENSES.md` sets, and the Figures lens shows its arithmetic.
 

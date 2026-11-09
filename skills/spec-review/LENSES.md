@@ -1,6 +1,6 @@
 # Lenses
 
-Six lenses: a subagent each on the full tier, a clean pass each on the light tier. UX runs only when the PR changes what a member sees on a screen. Every lens reads the same inputs and returns the same finding shape; only its question differs.
+Six lenses: a subagent each on the full tier, a clean pass each on the light tier. UX runs only when the PR changes what a user sees on a screen. Every lens reads the same inputs and returns the same finding shape; only its question differs.
 
 ## Models
 
@@ -65,12 +65,12 @@ Is everything the PR says about itself true in the diff? Leave conformance to Le
 
 ## UX
 
-Look at the screen as a member would. Can they read it, act on it, and draw the right conclusion?
+Look at the screen as its user would. Can they read it, act on it, and draw the right conclusion?
 
-- **Render** every review state the PR adds or changes, dark, at 1440, 768, 390 and 375 × 812, beside the same state on the base branch. Use the repo's screenshot tool when it has one. Otherwise run headless Chrome against a local http server, with the page's CSS and fonts loaded, and put phone widths in an iframe, because Chrome keeps a window at 500 px or more.
+- **Render** every review state the PR adds or changes, in each appearance and at each width the project or the ticket names (at least a desktop, a tablet and a phone width), beside the same state on the base branch. Use the repo's screenshot tool when it has one. Otherwise run headless Chrome against a local http server, with the page's CSS and fonts loaded, and put phone widths in an iframe, because Chrome keeps a window at 500 px or more.
 - **One image per state.** Join each state's widths, head beside base, into one contact sheet, and open only the sheets. Every opened image stays in context for each later turn.
-- Hierarchy: the member's result or task reads first, and each note reads as part of the figure it qualifies.
+- Hierarchy: the user's result or task reads first, and each note reads as part of the figure it qualifies.
 - Each message says what is needed, where, and how to act, next to the control it names.
 - Spacing, alignment and wrapping at each width; nothing clipped, and no phrase split across lines into the opposite meaning.
 - The same idea carries the same words and pattern across the screens of the flow.
-- Phrase each finding as a member scenario, and give the contact sheet path as its evidence.
+- Phrase each finding as a user scenario, and give the contact sheet path as its evidence.
