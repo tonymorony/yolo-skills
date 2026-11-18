@@ -41,4 +41,4 @@ The closing list of checked rule IDs is the completion check: a lens that skippe
 
 After a grill or a batch of review replies, run every lens on the changed rules before the gate. Put the decisions in the prompt. This pass counts as a round under the cap in `SKILL.md` step 8.
 
-A check pass (`SKILL.md` step 8) is one subagent, not three. Give it the changed rows and the rows that cite them, not the whole spec, and run it on a smaller model.
+A check pass (`SKILL.md` step 8) is one subagent, not three. Give it the changed rows and the rows that cite them, not the whole spec, and run it on a smaller model. `spec_lint.py <spec> --rules-only` prints the rows with no rationale.

@@ -21,7 +21,7 @@ Done when: every element of the design is in the ledger, and every statement you
 
 Before any prose, build the **grid** the rules must cover:
 
-- Actors × operations (view, add, update, remove). Each cell is a story, out of scope with an owner, or refused by a rule.
+- Actors × operations (open, view, add, update, remove). Open is each page that a bookmark or a second tab can reach, in each state of its record. Each cell is a story, out of scope with an owner, or refused by a rule.
 - For each rule, each input × its states: present, absent, zero, at the boundary, stale, not yet computed, changed mid-session.
 - For each figure shown: who sees it, the smallest group it is drawn from, and how often it changes.
 
@@ -44,6 +44,7 @@ Done when: every grid cell belongs to exactly one slice, and each slice names wh
 Use the project's spec format (the one sibling specs follow; fall back to Overview, User Stories, Business Rules, Edge Cases, Open Questions). Write every line under the writing rules at the end of this file.
 
 - Every sentence traces to the ledger or a user decision. A sentence with no source becomes an Open Question instead. This is **provenance**: the spec states only what someone decided.
+- The spec states behaviour in the words of the product. A code fact (a path, a class, a method, a gem) stays in the ledger, the pull request body and the build ticket draft.
 - A rule that records a decision keeps the scope of its source: the same nouns and the same qualifiers. "An amount in the total" does not become "an amount".
 - Every rule is falsifiable: a reader can describe a case that breaks it.
 - A rule states what a user sees or a role decides. A mechanic that no user can observe, such as how an import runs or what a table stores, goes to the build ticket draft.
@@ -101,7 +102,7 @@ A search for words finds only rows that repeat the edit. A stale row often share
 
 Then run the **diff check**: read the diff against the version before this step. Only the intended lines may change. Restore any lost line. A scripted edit, a merge and a conflict resolution lose lines most often.
 
-Then run the **lint**: `python3 -I <this skill's folder>/spec_lint.py <spec>` from the repository root. It reports duplicate, dangling and out-of-order IDs, steps and slices named by number, code citations with line numbers, missing paths, and changed rules that are too long. In a stack, add `--upper <branch>` for each higher slice and `--since <commit before your edit>`. Fix each report, or name it at the gate.
+Then run the **lint**: `python3 -I <this skill's folder>/spec_lint.py <spec>` from the repository root. It reports duplicate, dangling and out-of-order IDs, steps and slices named by number, code citations, missing paths, rules outside a table, and changed rules that are too long. In a stack, add `--upper <branch>` for each higher slice and `--since <commit before your edit>`. Fix each report, or name it at the gate.
 
 After a rebase, or when you take over commits from another session, re-read each commit. Check its content against the current spec and glossary. A patch that applies cleanly can still state an old decision.
 
@@ -165,4 +166,4 @@ Every text this skill produces follows Simplified Technical English (ASD-STE100)
 - Name the noun again when a pronoun could point to two nouns. After "the tickets" and "the team", write "the tickets", not "them".
 - Text a person reads in the app also follows the project's copy rules. In a spec, write the rule the copy must meet; the exact words are the design's call.
 
-In an Argus project: the glossary is `docs/glossary.md`, and a new term goes through the term-lifecycle flow before it enters the spec. The copy rules are the Copy constraints in `.argus/project.md`. Specs live in `docs/specs/`. A table cell (a rule, a rationale, an edge case, an open question) obeys the same sentence rules as prose. Each rule cell holds one constraint, and its reason goes in the Rationale cell.
+In an Argus project: the glossary is `docs/glossary.md`, and a new term goes through the term-lifecycle flow before it enters the spec. The copy rules are the Copy constraints in `.argus/project.md`. Specs live in `docs/specs/`. A table cell (a rule, a rationale, an edge case, an open question) obeys the same sentence rules as prose. The reason of a rule goes in the Rationale cell.

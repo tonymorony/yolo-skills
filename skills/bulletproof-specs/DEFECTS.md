@@ -62,7 +62,7 @@ The spec and the current design disagree: an element with no rule, a rule with n
 
 A sentence breaks the writing rules in `SKILL.md`: over 20 words, more than one idea, passive voice, an idiom or metaphor, a judgement word ("simple", "clean", "obviously"), or a synonym for a word used earlier.
 
-- Check: does each sentence give one idea in 20 words or fewer, in the active voice? Does each idea keep one word throughout? Does each rule cell hold one constraint?
+- Check: does each sentence give one idea in 20 words or fewer, in the active voice? Does each idea keep one word throughout?
 - Shape: "The threshold, which is optional and only shown when the member is open, is cleared if the status is later changed to not looking, keeping data clean." (one sentence, four ideas, a judgement word)
 
 ## Ripple

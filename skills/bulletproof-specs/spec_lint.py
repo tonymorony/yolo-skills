@@ -2,7 +2,7 @@
 """Check a spec file for the mistakes a script can find.
 
 Usage: python3 -I spec_lint.py <spec.md> [--upper REF ...] [--since REF]
-                              [--repo-path PATH]
+                              [--repo-path PATH] [--rules-only]
 
 Run it from the repository root. It reports:
 
@@ -11,6 +11,13 @@ Run it from the repository root. It reports:
 - line-cite: a code citation carries a line number (`app/x.rb:25`),
   which goes stale; name the declaration or the key instead.
 - missing-path: a cited path does not exist in the working tree.
+- code-cite: a line added or changed since --since names code: a file
+  that is not a document (`app/x.rb`), a class (`A::B`), a method
+  (`A#b`) or, in a rule, edge-case or open-question row, an identifier
+  (`touch_profile`). State the behaviour; the code fact goes to the
+  ledger, the pull request body and the build ticket.
+- orphan-rule: a line added or changed since --since stands under a
+  rule category and outside its table, so it has no ID. Give it a row.
 - out-of-order: an ID heads a row after a higher ID of its kind
   (BR-118 above BR-16). A spec whose slices keep numbers stable says
   "Numbers are stable across slices", and then this check is skipped.
@@ -23,6 +30,10 @@ Run it from the repository root. It reports:
 - upstack: with --upper, an ID that this file added since --since
   (default HEAD) heads a different row in a higher slice of the stack.
   --repo-path names the file in git when <spec.md> is a copy.
+
+--rules-only prints each rule (ID, rule cell), each edge case (ID,
+scenario => outcome) and each line that orphan-rule finds, then stops.
+It gives a reviewer the rules with no rationale.
 
 An ID cited after a spec name ("user-accounts BR-5", "billing
 OQ-11": a hyphenated word, a sibling spec file, or "its BR-42") belongs to that
@@ -42,6 +53,10 @@ SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"`(])")
 STABLE = "Numbers are stable across slices"
 NUMBERED = re.compile(r"\b(?:steps?|slices?)\s+\d+\b", re.I)
 MAX_SENTENCES, MAX_WORDS = 5, 20
+TICK = re.compile(r"`([^`\n]+)`")
+CODE_FILE = re.compile(r"^[\w./-]+\.(?:rb|rake|erb|js|ts|tsx|py|sh|sql|css|html|yml|yaml|json|toml|lock)(?::\d+(?:-\d+)?)?$")
+CODE_NAME = re.compile(r"\w::\w|\w#\w")
+RULES_H2 = re.compile(r"^##\s+(?:Business Rules|Requirements)\b", re.I)
 
 
 def rows(text):
@@ -52,6 +67,35 @@ def rows(text):
             first = line.split("|")[2].strip()
             found.setdefault(m.group(1), []).append((n, first))
     return found
+
+
+def orphans(text):
+    """Prose lines under a rule category (an h3 of the rules section)."""
+    found, in_rules, category, fence = [], False, False, False
+    for n, line in enumerate(text.splitlines(), 1):
+        if line.startswith("```"):
+            fence = not fence
+        elif line.startswith("## "):
+            in_rules, category = bool(RULES_H2.match(line)), False
+        elif in_rules and line.startswith("### "):
+            category = True
+        elif (in_rules and category and not fence and line.strip()
+              and not line.lstrip().startswith(("|", "#", "<!--"))):
+            found.append((n, line.strip()))
+    return found
+
+
+def rules_only(text):
+    loose = dict(orphans(text))
+    for n, line in enumerate(text.splitlines(), 1):
+        m = ROW.match(line)
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if m and m.group(1).startswith("BR-"):
+            print(f"{m.group(1)}\t{cells[1]}")
+        elif m and m.group(1).startswith("EC-") and len(cells) > 2:
+            print(f"{m.group(1)}\t{cells[1]} => {cells[2]}")
+        elif n in loose:
+            print(f"(no ID, line {n})\t{loose[n]}")
 
 
 def is_spec(word, specs):
@@ -66,7 +110,7 @@ def git_show(ref, path):
 
 
 def main(argv):
-    path, upper, since, repo_path = None, [], "HEAD", None
+    path, upper, since, repo_path, only = None, [], "HEAD", None, False
     args = iter(argv)
     for a in args:
         if a == "--upper":
@@ -75,11 +119,16 @@ def main(argv):
             since = next(args)
         elif a == "--repo-path":
             repo_path = next(args)
+        elif a == "--rules-only":
+            only = True
         else:
             path = a
     if not path:
         sys.exit(__doc__)
     text = open(path, encoding="utf-8").read()
+    if only:
+        rules_only(text)
+        sys.exit(0)
     specs = os.path.dirname(repo_path or path)
     defined = rows(text)
     report = []
@@ -114,6 +163,11 @@ def main(argv):
         if line not in old_lines:
             for m in NUMBERED.finditer(line):
                 report.append(f"numbered-name \"{m.group(0)}\": line {n}")
+            for m in TICK.finditer(line):
+                name = m.group(1)
+                if (CODE_FILE.match(name) or CODE_NAME.search(name)
+                        or ("_" in name and ROW.match(line))):
+                    report.append(f"code-cite {name}: line {n}")
         for m in CITE.finditer(line):
             ext = EXTERNAL.search(line[:m.end()])
             if ext and is_spec(ext.group(1), specs):
@@ -128,6 +182,11 @@ def main(argv):
                 report.append(f"line-cite {file}{lineno}: line {n}")
             if not os.path.exists(file) and "no spec yet" not in line:
                 report.append(f"missing-path {file}: line {n}")
+
+    old_prose = {x.strip() for x in old_lines}
+    for n, line in orphans(text):
+        if line not in old_prose:
+            report.append(f"orphan-rule: line {n}: {line[:50]}...")
 
     if upper:
         repo_path = repo_path or path
