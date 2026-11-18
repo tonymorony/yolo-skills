@@ -33,6 +33,8 @@ Run it from the repository root. It reports:
 
 --rules-only prints each rule (ID, rule cell), each edge case (ID,
 scenario => outcome) and each line that orphan-rule finds, then stops.
+It also prints the out-of-scope list and each open question that is
+open, so a reviewer can tell a gap from a point that the spec hands on.
 It gives a reviewer the rules with no rationale.
 
 An ID cited after a spec name ("user-accounts BR-5", "billing
@@ -87,10 +89,21 @@ def orphans(text):
 
 def rules_only(text):
     loose = dict(orphans(text))
+    out_of_scope = False
     for n, line in enumerate(text.splitlines(), 1):
         m = ROW.match(line)
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if m and m.group(1).startswith("BR-"):
+        if line.startswith("#") or (out_of_scope and line.strip()
+                                    and not line.lstrip().startswith("-")):
+            out_of_scope = False
+        if line.lower().startswith("out of scope"):
+            out_of_scope = True
+        elif out_of_scope and line.lstrip().startswith("-"):
+            print(f"(out of scope)\t{line.lstrip('- ').strip()}")
+        elif (m and m.group(1).startswith("OQ-") and len(cells) > 3
+              and cells[3].startswith("Open")):
+            print(f"{m.group(1)}\t{cells[1]} => {cells[3]}")
+        elif m and m.group(1).startswith("BR-"):
             print(f"{m.group(1)}\t{cells[1]}")
         elif m and m.group(1).startswith("EC-") and len(cells) > 2:
             print(f"{m.group(1)}\t{cells[1]} => {cells[2]}")

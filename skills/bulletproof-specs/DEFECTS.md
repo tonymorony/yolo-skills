@@ -100,6 +100,13 @@ A refused input, or a choice the system drops or replaces, with no statement of 
 - Check: for each refusal and each fallback, does the spec state the saved state and where the message shows?
 - Shape: "Does the rest of the position save with that one field left empty?" / "The member picks THB and Home shows SGD, with nothing on the page saying why."
 
+## No response
+
+A rule sentence states a constraint or a state, and no response of the system. The builder then decides what the user sees.
+
+- Check: recast each rule sentence as EARS, in your report and never in the spec: "When <trigger>", "While <state>" or "If <unwanted case>", then "the <system> shall <response>". Report each sentence that lacks a system or a response. For each While and each If, find the rule for the opposite state or case. For each trigger on a record, find the response to the other operations on that record: open, save, remove. A sentence that defines a term, or that tells the user how to pick a value, has no EARS form: count it and move on. Print the recast only for a sentence you report; a recast line can exceed 20 words. Count the sentences in each pattern. The counts add up to the sentences you read.
+- Shape: "'None excludes the other values.' What does the system do with a save that holds both?" / "'While they hold 4, the section offers no add.' Does the section offer one at 3?" / "The rule covers a save of a removed record, and not the opening of its edit page." / "'The radar may use the facts.' A permission states no response; which spec decides?" / "Four rules stand in a paragraph above the table, with no ID."
+
 ## Ownership
 
 A rule owned by two specs (copies that drift), an operation in no story, a deferral with no owner, a first-build list that misses a part.

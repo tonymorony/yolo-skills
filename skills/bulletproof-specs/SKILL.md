@@ -64,6 +64,7 @@ Draft and red-team one slice at a time. Hand the draft to fresh subagents with n
 - **Logic**: missing state, collision, two readings, formula, validation outcome.
 - **Language and links**: term drift, plain words, ripple, overclaim, ownership.
 - **Outside world**: inference leak, design mismatch, code claim, source claim.
+- **EARS**: no response. This lens reads only the rules and the edge cases.
 
 Triage every finding into one verdict: **defect** (fix or ask), **tracked** (an Open Question already holds it; point to it), **design** (a design detail; note it for the designer), or **unsupported** (drop it, with the reason). Verify each defect yourself against the spec text before you keep it.
 
