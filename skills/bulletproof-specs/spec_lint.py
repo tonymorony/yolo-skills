@@ -27,6 +27,11 @@ Run it from the repository root. It reports:
 - numbered-name: a line added or changed since --since names a step
   or a slice by its number ("step 1", "slice 2"); name it by its place
   or by what it delivers.
+- ears-pattern: a requirement row with a Pattern cell (an EARS spec)
+  does not agree with its label. Event needs **When**, State **While**,
+  Unwanted **If** and **then**, Optional **Where**, Complex two or more
+  of these, Ubiquitous none. Each needs **shall**. A Definition or a
+  Permission row holds no **shall**.
 - upstack: with --upper, an ID that this file added since --since
   (default HEAD) heads a different row in a higher slice of the stack.
   --repo-path names the file in git when <spec.md> is a copy.
@@ -36,6 +41,10 @@ scenario => outcome) and each line that orphan-rule finds, then stops.
 It also prints the out-of-scope list and each open question that is
 open, so a reviewer can tell a gap from a point that the spec hands on.
 It gives a reviewer the rules with no rationale.
+
+In an EARS spec, a rule can hold more than one requirement: BR-17.1,
+BR-17.2. A cite of BR-17 then covers each of them. A sentence in such
+a row can hold 30 words, because the EARS clauses add words.
 
 An ID cited after a spec name ("user-accounts BR-5", "billing
 OQ-11": a hyphenated word, a sibling spec file, or "its BR-42") belongs to that
@@ -47,18 +56,33 @@ import re
 import subprocess
 import sys
 
-ROW = re.compile(r"^\|\s*([A-Z]{2,4}-\d+)\s*\|")
-CITE = re.compile(r"(?<![\w-])((?:BR|EC|OQ)-\d+)\b")
+ROW = re.compile(r"^\|\s*([A-Z]{2,4}-\d+(?:\.\d+)?)\s*\|")
+CITE = re.compile(r"(?<![\w-])((?:BR|EC|OQ)-\d+(?:\.\d+)?)\b")
 EXTERNAL = re.compile(r"(?<![\w-])([A-Za-z][a-z-]*)\s+(?:BR|EC|OQ)-\d+\s*$")
 CODE = re.compile(r"`([\w./-]+\.[a-z]{1,5})(:\d+(?:-\d+)?)?`")
 SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"`(])")
 STABLE = "Numbers are stable across slices"
 NUMBERED = re.compile(r"\b(?:steps?|slices?)\s+\d+\b", re.I)
-MAX_SENTENCES, MAX_WORDS = 5, 20
+MAX_SENTENCES, MAX_WORDS, MAX_WORDS_EARS = 5, 20, 30
+KEYWORDS = ("when", "while", "if", "where")
+PATTERNS = {"Ubiquitous": set(), "Event": {"when"}, "State": {"while"},
+            "Unwanted": {"if"}, "Optional": {"where"}, "Complex": None,
+            "Definition": None, "Permission": None}
 TICK = re.compile(r"`([^`\n]+)`")
 CODE_FILE = re.compile(r"^[\w./-]+\.(?:rb|rake|erb|js|ts|tsx|py|sh|sql|css|html|yml|yaml|json|toml|lock)(?::\d+(?:-\d+)?)?$")
 CODE_NAME = re.compile(r"\w::\w|\w#\w")
 RULES_H2 = re.compile(r"^##\s+(?:Business Rules|Requirements)\b", re.I)
+
+
+def cells_of(line):
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def rule_cell(cells):
+    """The rule text: the cell after the ID, or after the Pattern cell."""
+    if len(cells) > 2 and cells[1] in PATTERNS:
+        return cells[2]
+    return cells[1] if len(cells) > 1 else ""
 
 
 def rows(text):
@@ -66,8 +90,34 @@ def rows(text):
     for n, line in enumerate(text.splitlines(), 1):
         m = ROW.match(line)
         if m:
-            first = line.split("|")[2].strip()
-            found.setdefault(m.group(1), []).append((n, first))
+            found.setdefault(m.group(1), []).append((n, rule_cell(cells_of(line))))
+    return found
+
+
+def ears(text):
+    """Requirement rows whose Pattern label and keywords do not agree."""
+    found = []
+    for n, line in enumerate(text.splitlines(), 1):
+        m = ROW.match(line)
+        cells = cells_of(line)
+        if not m or len(cells) < 3 or cells[1] not in PATTERNS:
+            continue
+        label, rule = cells[1], cells[2]
+        bold = [w.lower() for w in re.findall(r"\*\*(\w+)\*\*", rule)]
+        keys = {w for w in bold if w in KEYWORDS}
+        if label in ("Definition", "Permission"):
+            if "shall" in bold:
+                found.append((n, m.group(1), f"{label} holds **shall**"))
+            continue
+        if "shall" not in bold:
+            found.append((n, m.group(1), "no **shall**"))
+        if "if" in keys and "then" not in bold:
+            found.append((n, m.group(1), "**If** with no **then**"))
+        if label == "Complex":
+            if len(keys) < 2:
+                found.append((n, m.group(1), "Complex needs two keywords"))
+        elif keys != PATTERNS[label]:
+            found.append((n, m.group(1), f"{label} holds {', '.join(sorted(keys)) or 'no keyword'}"))
     return found
 
 
@@ -92,7 +142,7 @@ def rules_only(text):
     out_of_scope = False
     for n, line in enumerate(text.splitlines(), 1):
         m = ROW.match(line)
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        cells = cells_of(line)
         if line.startswith("#") or (out_of_scope and line.strip()
                                     and not line.lstrip().startswith("-")):
             out_of_scope = False
@@ -104,7 +154,7 @@ def rules_only(text):
               and cells[3].startswith("Open")):
             print(f"{m.group(1)}\t{cells[1]} => {cells[3]}")
         elif m and m.group(1).startswith("BR-"):
-            print(f"{m.group(1)}\t{cells[1]}")
+            print(f"{m.group(1)}\t{rule_cell(cells)}")
         elif m and m.group(1).startswith("EC-") and len(cells) > 2:
             print(f"{m.group(1)}\t{cells[1]} => {cells[2]}")
         elif n in loose:
@@ -144,6 +194,9 @@ def main(argv):
         sys.exit(0)
     specs = os.path.dirname(repo_path or path)
     defined = rows(text)
+    parents = {i.split(".")[0] for i in defined}
+    patterned = {m.group(1) for line in text.splitlines()
+                 if (m := ROW.match(line)) and len(c := cells_of(line)) > 2 and c[1] in PATTERNS}
     report = []
 
     for id_, places in defined.items():
@@ -155,7 +208,8 @@ def main(argv):
         for id_, places in sorted(defined.items(), key=lambda kv: kv[1][0][0]):
             kind, num = id_.split("-")
             prev = last.get(kind)
-            if prev and int(num) < int(prev.split("-")[1]):
+            order = lambda x: [int(p) for p in x.split(".")]
+            if prev and order(num) < order(prev.split("-")[1]):
                 report.append(f"out-of-order {prev}: line {defined[prev][0][0]}, above {id_}")
             last[kind] = id_
 
@@ -167,8 +221,9 @@ def main(argv):
         sentences = [x for x in SENTENCE.split(cell) if x.strip()]
         if len(sentences) > MAX_SENTENCES:
             report.append(f"long-rule {id_}: line {n}, {len(sentences)} sentences")
+        limit = MAX_WORDS_EARS if id_ in patterned else MAX_WORDS
         for x in sentences:
-            if len(x.split()) > MAX_WORDS:
+            if len(x.split()) > limit:
                 report.append(f"long-sentence {id_}: line {n}, {len(x.split())} words: {x[:50]}...")
 
     old_lines = set(git_show(since, repo_path or path).splitlines())
@@ -185,7 +240,7 @@ def main(argv):
             ext = EXTERNAL.search(line[:m.end()])
             if ext and is_spec(ext.group(1), specs):
                 continue
-            if m.group(1) not in defined:
+            if m.group(1) not in defined and m.group(1) not in parents:
                 report.append(f"dangling {m.group(1)}: line {n}")
         for m in CODE.finditer(line):
             file, lineno = m.group(1), m.group(2)
@@ -195,6 +250,9 @@ def main(argv):
                 report.append(f"line-cite {file}{lineno}: line {n}")
             if not os.path.exists(file) and "no spec yet" not in line:
                 report.append(f"missing-path {file}: line {n}")
+
+    for n, id_, why in ears(text):
+        report.append(f"ears-pattern {id_}: line {n}, {why}")
 
     old_prose = {x.strip() for x in old_lines}
     for n, line in orphans(text):
