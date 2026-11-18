@@ -43,6 +43,8 @@ Done when: every grid cell belongs to exactly one slice, and each slice names wh
 
 Use the project's spec format (the one sibling specs follow; fall back to Overview, User Stories, Business Rules, Edge Cases, Open Questions). Write every line under the writing rules at the end of this file.
 
+A spec that stores its rules as EARS requirements follows [`EARS.md`](EARS.md): the templates, the row format, the strict constraints, and what you can claim. Read it before you write or change a row of such a spec.
+
 - Every sentence traces to the ledger or a user decision. A sentence with no source becomes an Open Question instead. This is **provenance**: the spec states only what someone decided.
 - The spec states behaviour in the words of the product. A code fact (a path, a class, a method, a gem) stays in the ledger, the pull request body and the build ticket draft.
 - A rule that records a decision keeps the scope of its source: the same nouns and the same qualifiers. "An amount in the total" does not become "an amount".
@@ -64,7 +66,7 @@ Draft and red-team one slice at a time. Hand the draft to fresh subagents with n
 - **Logic**: missing state, collision, two readings, formula, validation outcome.
 - **Language and links**: term drift, plain words, ripple, overclaim, ownership.
 - **Outside world**: inference leak, design mismatch, code claim, source claim.
-- **EARS**: no response. This lens reads only the rules and the edge cases.
+- **EARS**: no response. This lens reads only the rules and the edge cases. For a spec stored as EARS requirements, it also applies EARS form.
 
 Triage every finding into one verdict: **defect** (fix or ask), **tracked** (an Open Question already holds it; point to it), **design** (a design detail; note it for the designer), or **unsupported** (drop it, with the reason). Verify each defect yourself against the spec text before you keep it.
 
@@ -103,7 +105,7 @@ A search for words finds only rows that repeat the edit. A stale row often share
 
 Then run the **diff check**: read the diff against the version before this step. Only the intended lines may change. Restore any lost line. A scripted edit, a merge and a conflict resolution lose lines most often.
 
-Then run the **lint**: `python3 -I <this skill's folder>/spec_lint.py <spec>` from the repository root. It reports duplicate, dangling and out-of-order IDs, steps and slices named by number, code citations, missing paths, rules outside a table, and changed rules that are too long. In a stack, add `--upper <branch>` for each higher slice and `--since <commit before your edit>`. Fix each report, or name it at the gate.
+Then run the **lint**: `python3 -I <this skill's folder>/spec_lint.py <spec>` from the repository root. It reports duplicate, dangling and out-of-order IDs, steps and slices named by number, code citations, missing paths, rules outside a table, changed rules that are too long, and rows that break the EARS form. In a stack, add `--upper <branch>` for each higher slice and `--since <commit before your edit>`. Fix each report, or name it at the gate.
 
 After a rebase, or when you take over commits from another session, re-read each commit. Check its content against the current spec and glossary. A patch that applies cleanly can still state an old decision.
 

@@ -2,7 +2,7 @@
 """Check a spec file for the mistakes a script can find.
 
 Usage: python3 -I spec_lint.py <spec.md> [--upper REF ...] [--since REF]
-                              [--repo-path PATH] [--rules-only]
+                              [--repo-path PATH] [--rules-only] [--ears-count]
 
 Run it from the repository root. It reports:
 
@@ -28,13 +28,22 @@ Run it from the repository root. It reports:
   or a slice by its number ("step 1", "slice 2"); name it by its place
   or by what it delivers.
 - ears-pattern: a requirement row with a Pattern cell (an EARS spec)
-  does not agree with its label. Event needs **When**, State **While**,
+  breaks a constraint of EARS.md that a script can test. The label
+  agrees with the keywords: Event needs **When**, State **While**,
   Unwanted **If** and **then**, Optional **Where**, Complex two or more
-  of these, Ubiquitous none. Each needs **shall**. A Definition or a
-  Permission row holds no **shall**.
+  of these, Ubiquitous none. A Definition or a Permission row holds
+  no **shall**. Each other row is one sentence with one **shall**. It
+  starts with "The" or with a keyword, and one "the <system>" stands
+  directly before **shall**. The row holds no "unless", "until",
+  "only when" or "only if": a condition stands in a keyword clause.
+  The trigger of a **When** clause is no action of the system itself.
 - upstack: with --upper, an ID that this file added since --since
   (default HEAD) heads a different row in a higher slice of the stack.
   --repo-path names the file in git when <spec.md> is a copy.
+
+--ears-count prints the number of rows in each pattern, and the share of
+rows that are EARS, then stops. Quote these counts when you say that a
+spec is in EARS.
 
 --rules-only prints each rule (ID, rule cell), each edge case (ID,
 scenario => outcome) and each line that orphan-rule finds, then stops.
@@ -65,6 +74,7 @@ STABLE = "Numbers are stable across slices"
 NUMBERED = re.compile(r"\b(?:steps?|slices?)\s+\d+\b", re.I)
 MAX_SENTENCES, MAX_WORDS, MAX_WORDS_EARS = 5, 20, 30
 KEYWORDS = ("when", "while", "if", "where")
+HIDDEN = re.compile(r"\b(unless|until|only when|only if)\b", re.I)
 PATTERNS = {"Ubiquitous": set(), "Event": {"when"}, "State": {"while"},
             "Unwanted": {"if"}, "Optional": {"where"}, "Complex": None,
             "Definition": None, "Permission": None}
@@ -109,8 +119,22 @@ def ears(text):
             if "shall" in bold:
                 found.append((n, m.group(1), f"{label} holds **shall**"))
             continue
-        if "shall" not in bold:
-            found.append((n, m.group(1), "no **shall**"))
+        if bold.count("shall") != 1:
+            found.append((n, m.group(1), f"{bold.count('shall')} **shall**, not one"))
+        if len([x for x in SENTENCE.split(rule) if x.strip()]) > 1:
+            found.append((n, m.group(1), "more than one sentence"))
+        if not re.match(r"The |\*\*(?:When|While|If|Where)\*\* ", rule):
+            found.append((n, m.group(1), "starts with no \"The\" and no keyword"))
+        subject = re.search(r"(?:^The|, the|\*\*then\*\* the) ([\w' -]+) \*\*shall\*\*", rule)
+        if not subject:
+            found.append((n, m.group(1), "no \"the <system>\" directly before **shall**"))
+        elif " and the " in subject.group(1):
+            found.append((n, m.group(1), "two systems before **shall**"))
+        for word in HIDDEN.findall(rule):
+            found.append((n, m.group(1), f"\"{word.lower()}\" hides a condition"))
+        trigger = re.search(r"\*\*when\*\* the ([\w' -]+?) ", rule, re.I)
+        if subject and trigger and subject.group(1).startswith(trigger.group(1)):
+            found.append((n, m.group(1), "the trigger is an action of the system itself"))
         if "if" in keys and "then" not in bold:
             found.append((n, m.group(1), "**If** with no **then**"))
         if label == "Complex":
@@ -135,6 +159,20 @@ def orphans(text):
               and not line.lstrip().startswith(("|", "#", "<!--"))):
             found.append((n, line.strip()))
     return found
+
+
+def ears_count(text):
+    count = {}
+    for line in text.splitlines():
+        cells = cells_of(line)
+        if ROW.match(line) and len(cells) > 2 and cells[1] in PATTERNS:
+            count[cells[1]] = count.get(cells[1], 0) + 1
+    plain = sum(v for k, v in count.items() if k in ("Definition", "Permission"))
+    total = sum(count.values())
+    print(f"EARS rows: {total - plain} of {total}")
+    for k in PATTERNS:
+        if k in count:
+            print(f"  {k}: {count[k]}")
 
 
 def rules_only(text):
@@ -173,7 +211,7 @@ def git_show(ref, path):
 
 
 def main(argv):
-    path, upper, since, repo_path, only = None, [], "HEAD", None, False
+    path, upper, since, repo_path, only, count = None, [], "HEAD", None, False, False
     args = iter(argv)
     for a in args:
         if a == "--upper":
@@ -184,13 +222,15 @@ def main(argv):
             repo_path = next(args)
         elif a == "--rules-only":
             only = True
+        elif a == "--ears-count":
+            count = True
         else:
             path = a
     if not path:
         sys.exit(__doc__)
     text = open(path, encoding="utf-8").read()
-    if only:
-        rules_only(text)
+    if only or count:
+        (rules_only if only else ears_count)(text)
         sys.exit(0)
     specs = os.path.dirname(repo_path or path)
     defined = rows(text)

@@ -36,7 +36,7 @@ Lenses:
 - **Logic**: Missing state, Collision, Two readings, Formula, Validation outcome.
 - **Language and links**: Term drift, Plain words, Ripple, Overclaim, Ownership.
 - **Outside world**: Inference leak, Design mismatch, Code claim, Convention override, Source claim.
-- **EARS**: No response. As the spec under review, give this lens a file with the output of `spec_lint.py <spec> --rules-only`. Give it no sibling spec, design or code. That output also holds the out-of-scope list and the open questions that are open: the lens names the one that holds a point, and does not raise that point. Its closing list also holds the number of sentences in each EARS pattern.
+- **EARS**: No response; for a spec that stores its rules as EARS requirements, also EARS form, with `EARS.md` and the full spec in place of the file below. As the spec under review, give this lens a file with the output of `spec_lint.py <spec> --rules-only`. Give it no sibling spec, design or code. That output also holds the out-of-scope list and the open questions that are open: the lens names the one that holds a point, and does not raise that point. Its closing list also holds the number of sentences in each EARS pattern.
 
 The closing list of checked rule IDs is the completion check: a lens that skipped a rule in scope runs again on that rule.
 
