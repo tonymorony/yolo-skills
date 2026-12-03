@@ -22,6 +22,7 @@ A requirement is one sentence in one of these forms, word for word. The keywords
 `| BR-17.2 | State | **While** a member holds fewer than 4 statements, the section **shall** offer an add. | <rationale> |`
 
 - A rule keeps its number. A rule with more than one requirement adds a decimal: BR-17.1, BR-17.2. A cite of BR-17 covers each of them.
+- A number is never changed or used again (`SKILL.md` step 7). A retired row keeps its number, holds `Retired` in the Pattern cell, and reads `Retired (<date>): <reason>` in the rule cell. Example: `| BR-17.3 | Retired | Retired (3 Dec 2026): replaced by BR-17.4. | |`.
 - The rationale of a rule stands in its first row. The later rows of that rule have an empty rationale.
 - The rules section opens with a legend: the table of patterns, the name of the system, and the two sentences on numbers and rationales.
 - A sentence in a requirement holds 30 words or fewer.

@@ -3,6 +3,7 @@
 
 Usage: python3 -I spec_lint.py <spec.md> [--upper REF ...] [--since REF]
                               [--repo-path PATH] [--rules-only] [--ears-count]
+                              [--all-cites]
 
 Run it from the repository root. It reports:
 
@@ -37,6 +38,16 @@ Run it from the repository root. It reports:
   directly before **shall**. The row holds no "unless", "until",
   "only when" or "only if": a condition stands in a keyword clause.
   The trigger of a **When** clause is no action of the system itself.
+- stale-cite: a citation in docs/glossary.md, .argus/project.md or
+  docs/plans/**/*.md names an ID that has no row in its spec, or whose
+  row is Retired. A citation names its spec before the ID ("member-profile
+  BR-67", "docs/specs/impact-profile.md, BR-4"), after it ("BR-45 in the
+  Member Profile spec", "OQ-2 in that spec", "BR-4 there"), or through an earlier ID
+  of the same list ("impact-profile BR-1, BR-24", "BR-29 to BR-37"), or
+  of the same sentence, outside a bracket. A bare ID in a plan belongs to the spec of its folder or of its Spec
+  line. A bare ID with no spec is not checked. A cite of BR-25 holds
+  when the spec has BR-25 or BR-25.1. The check reads the citations of
+  the spec under lint; --all-cites reads the citations of every spec.
 - upstack: with --upper, an ID that this file added since --since
   (default HEAD) heads a different row in a higher slice of the stack.
   --repo-path names the file in git when <spec.md> is a copy.
@@ -57,8 +68,11 @@ a row can hold 30 words, because the EARS clauses add words.
 
 An ID cited after a spec name ("user-accounts BR-5", "billing
 OQ-11": a hyphenated word, a sibling spec file, or "its BR-42") belongs to that
-spec and is not checked here. Exit status 1
-when anything is reported.
+spec, and dangling does not check it.
+
+A removed rule keeps its row and its ID: "| BR-12 | Retired (3 Dec 2026):
+replaced by BR-30. | |". In an EARS table, the Pattern cell reads
+"Retired". Exit status 1 when anything is reported.
 """
 import os
 import re
@@ -82,6 +96,12 @@ TICK = re.compile(r"`([^`\n]+)`")
 CODE_FILE = re.compile(r"^[\w./-]+\.(?:rb|rake|erb|js|ts|tsx|py|sh|sql|css|html|yml|yaml|json|toml|lock)(?::\d+(?:-\d+)?)?$")
 CODE_NAME = re.compile(r"\w::\w|\w#\w")
 RULES_H2 = re.compile(r"^##\s+(?:Business Rules|Requirements)\b", re.I)
+ID = re.compile(r"(?<![\w-])((?:BR|EC|OQ)-\d+(?:\.\d+)?)\b")
+BEFORE = re.compile(r"(?:(?<![\w/-])([A-Za-z][\w-]*)\s+|(?:docs/specs/|\()([\w-]+)\.md\)?`?,?\s*)$")
+SECTION = re.compile(r"(?<![\w-])([a-z][\w-]*) [A-Z][\w ]*,\s*$")
+AFTER = re.compile(r"^(?:\s+(there)\b|[^.;]*?\bin (?:the ([\w -]+?) spec\b|(that) spec\b|([a-z][\w-]*)\b))", re.I)
+LIST = re.compile(r"^(?:[\s,;()`]|and|or|to)*$")
+SPEC_LINE = re.compile(r"^\*\*Spec\*\*:.*?([\w-]+)\.md")
 
 
 def cells_of(line):
@@ -204,6 +224,115 @@ def is_spec(word, specs):
     return word == "its" or "-" in word or os.path.exists(os.path.join(specs, word + ".md"))
 
 
+def spec_names(specs):
+    """Map each name of a spec (its file name, its title) to its file name."""
+    names = {}
+    for f in os.listdir(specs) if os.path.isdir(specs) else []:
+        if f.endswith(".md"):
+            slug = f[:-3]
+            names[slug] = names[slug.replace("-", " ")] = slug
+            first = open(os.path.join(specs, f), encoding="utf-8").readline()
+            title = re.sub(r"^#\s*(?:Spec:\s*)?|\s+Spec\s*$", "", first.strip())
+            names[title.lower()] = slug
+    return names
+
+
+def paragraphs(text):
+    """Join wrapped lines; yield (text, first line number, line offsets)."""
+    lines, block = text.splitlines(), []
+    for n, line in enumerate(lines + [""], 1):
+        new = (not line.strip() or line.lstrip().startswith(("|", "#", "- ", "* "))
+               or re.match(r"\s*\d+\. ", line))
+        if block and new:
+            yield block
+            block = []
+        if line.strip():
+            block.append((n, line))
+
+
+def cites(text, names, default):
+    """Each (line, spec, ID) that a citation names; spec None when unknown."""
+    found = []
+    for block in paragraphs(text):
+        joined, starts = "", []
+        for n, line in block:
+            starts.append((len(joined), n))
+            joined += line.strip() + " "
+        line_of = lambda pos: [n for start, n in starts if start <= pos][-1]
+        named = [(m.start(), names[m.group(1).lower()]) for m in re.finditer(
+            r"\bthe ((?:\w+[ -]){0,3}\w+) spec\b", joined, re.I) if m.group(1).lower() in names]
+        offset = 0
+        for sentence in SENTENCE.split(joined):
+            base = joined.index(sentence, offset)
+            offset = base + len(sentence)
+            prev_end, prev_spec = None, None
+            for m in ID.finditer(sentence):
+                head = sentence[:m.start()]
+                b = BEFORE.search(head)
+                word = b and (b.group(1) or b.group(2)).lower()
+                section = SECTION.search(head)
+                a = AFTER.match(sentence[m.end():])
+                after = a and (a.group(2) or a.group(4) or "").lower()
+                before = [x for pos, x in sorted(named) if pos < base + m.start()]
+                if word and word in names:
+                    spec = names[word]
+                elif prev_end is not None and LIST.match(sentence[prev_end:m.start()]):
+                    spec = prev_spec
+                elif section and section.group(1).lower() in names:
+                    spec = names[section.group(1).lower()]
+                elif word and ("-" in word or word == "its"):
+                    spec = None
+                elif a and (a.group(1) or a.group(3)):
+                    spec = before[-1] if before else None
+                elif after in names:
+                    spec = names[after]
+                elif prev_end is not None and not head.endswith("("):
+                    spec = prev_spec
+                else:
+                    spec = default
+                found.append((line_of(base + m.start()), spec, m.group(1)))
+                prev_end, prev_spec = m.end(), spec
+    return found
+
+
+def retired(cells):
+    return any(c.startswith(("Retired", "**Retired")) for c in cells[1:3])
+
+
+def stale_cites(spec_text, spec_slug, specs, everyone):
+    """Citations outside the specs that name no row, or a Retired row."""
+    names, report, tables = spec_names(specs), [], {}
+    places = ["docs/glossary.md", ".argus/project.md"]
+    for root, _, files in sorted(os.walk("docs/plans")):
+        places += sorted(os.path.join(root, f) for f in files if f.endswith(".md"))
+    for place in places:
+        if not os.path.exists(place):
+            continue
+        text = open(place, encoding="utf-8").read()
+        default = None
+        if place.startswith("docs/plans/"):
+            folder = place.split("/")[2]
+            line = next((x for x in text.splitlines()[:8] if SPEC_LINE.match(x)), "")
+            spec_line = SPEC_LINE.match(line)
+            default = (spec_line.group(1) if spec_line else folder)
+            default = default if default in names.values() else None
+        for n, spec, id_ in cites(text, names, default):
+            if not spec or (spec != spec_slug and not everyone):
+                continue
+            if spec not in tables:
+                body = spec_text if spec == spec_slug else open(
+                    os.path.join(specs, spec + ".md"), encoding="utf-8").read()
+                tables[spec] = {m.group(1): cells_of(x) for x in body.splitlines()
+                                if (m := ROW.match(x))}
+            table = tables[spec]
+            kids = [c for i, c in table.items() if i.startswith(id_ + ".")]
+            if id_ not in table and not kids:
+                report.append(f"stale-cite {spec} {id_}: {place} line {n}, no such row")
+            elif (retired(table[id_]) if id_ in table else all(map(retired, kids))):
+                report.append(f"stale-cite {spec} {id_}: {place} line {n}, row is Retired")
+    return report
+
+
 def git_show(ref, path):
     out = subprocess.run(["git", "show", f"{ref}:{path}"],
                          capture_output=True, text=True)
@@ -212,6 +341,7 @@ def git_show(ref, path):
 
 def main(argv):
     path, upper, since, repo_path, only, count = None, [], "HEAD", None, False, False
+    everyone = False
     args = iter(argv)
     for a in args:
         if a == "--upper":
@@ -224,6 +354,8 @@ def main(argv):
             only = True
         elif a == "--ears-count":
             count = True
+        elif a == "--all-cites":
+            everyone = True
         else:
             path = a
     if not path:
@@ -298,6 +430,9 @@ def main(argv):
     for n, line in orphans(text):
         if line not in old_prose:
             report.append(f"orphan-rule: line {n}: {line[:50]}...")
+
+    slug = os.path.basename(repo_path or path)[:-3]
+    report += stale_cites(text, slug, specs, everyone)
 
     if upper:
         repo_path = repo_path or path

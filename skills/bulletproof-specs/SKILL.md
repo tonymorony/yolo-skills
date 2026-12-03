@@ -95,7 +95,15 @@ Done when: every defect and every consequence-check gap has an answer or an Open
 
 ## 7. Apply
 
-Make the smallest edit that carries each decision; keep the surrounding sentences and the rationale, unless the decision changes the reason. Then run the **ripple** check: search the whole repository for each rule ID, term, alias and number the edit touched. Bring each reference into agreement. The search covers every spec, the glossary, the agent context, the app copy and the plans. In an Argus project, the agent context is `.argus/project.md`, and the copy is in `config/locales/`. A word that a change makes an alias needs this search most.
+Make the smallest edit that carries each decision; keep the surrounding sentences and the rationale, unless the decision changes the reason.
+
+**An ID is permanent.** Never renumber or reuse a BR, EC or OQ ID: the glossary, the plans, sibling specs and tickets cite it.
+
+- A removed rule keeps its row and its ID. Its rule cell reads `Retired (<date>): <reason>`, and names the successor ID when one exists. The rationale cell is empty. Example: `| BR-12 | Retired (3 Dec 2026): replaced by BR-30. | |`.
+- A rule recast into several rules keeps its ID as the parent: BR-25 becomes BR-25.1, BR-25.2. A cite of BR-25 then covers each of them.
+- A new rule takes the next free number of its kind.
+
+Then run the **ripple** check: search the whole repository for each rule ID, term, alias and number the edit touched. Bring each reference into agreement. The search covers every spec, the glossary, the agent context, the app copy and the plans. In an Argus project, the agent context is `.argus/project.md`, and the copy is in `config/locales/`. A word that a change makes an alias needs this search most.
 
 A search for words finds only rows that repeat the edit. A stale row often shares no word with it. So also check the **citations** of each changed rule, by meaning:
 
@@ -105,7 +113,7 @@ A search for words finds only rows that repeat the edit. A stale row often share
 
 Then run the **diff check**: read the diff against the version before this step. Only the intended lines may change. Restore any lost line. A scripted edit, a merge and a conflict resolution lose lines most often.
 
-Then run the **lint**: `python3 -I <this skill's folder>/spec_lint.py <spec>` from the repository root. It reports duplicate, dangling and out-of-order IDs, steps and slices named by number, code citations, missing paths, rules outside a table, changed rules that are too long, and rows that break the EARS form. In a stack, add `--upper <branch>` for each higher slice and `--since <commit before your edit>`. Fix each report, or name it at the gate.
+Then run the **lint**: `python3 -I <this skill's folder>/spec_lint.py <spec>` from the repository root. It reports duplicate, dangling and out-of-order IDs, steps and slices named by number, code citations, missing paths, rules outside a table, changed rules that are too long, and rows that break the EARS form. It also reports each citation of the spec in the glossary, the agent context and the plans that names no row, or a Retired row (`stale-cite`). Add `--all-cites` to check the citations of every spec. In a stack, add `--upper <branch>` for each higher slice and `--since <commit before your edit>`. Fix each report, or name it at the gate.
 
 After a rebase, or when you take over commits from another session, re-read each commit. Check its content against the current spec and glossary. A patch that applies cleanly can still state an old decision.
 
