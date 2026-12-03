@@ -24,8 +24,9 @@ Before any prose, build the **grid** the rules must cover:
 - Actors × operations (open, view, add, update, remove). Open is each page that a bookmark or a second tab can reach, in each state of its record. Each cell is a story, out of scope with an owner, or refused by a rule.
 - For each rule, each input × its states: present, absent, zero, at the boundary, stale, not yet computed, changed mid-session.
 - For each figure shown: who sees it, the smallest group it is drawn from, and how often it changes.
+- For each **pattern**, a behaviour that more than one screen shows (a failed save, a leave dialog, an empty state): its **places**, every screen and state of this spec and of its siblings that shows it, in the design and in the built product.
 
-Done when: every cell holds an outcome, an open Open Question with its **Until then** outcome, or an out-of-scope line naming where it lives.
+Done when: every cell holds an outcome, an open Open Question with its **Until then** outcome, or an out-of-scope line naming where it lives. Every pattern lists its places.
 
 ## 3. Slice
 
@@ -49,6 +50,7 @@ A spec that stores its rules as EARS requirements follows [`EARS.md`](EARS.md): 
 - The spec states behaviour in the words of the product. A code fact (a path, a class, a method, a gem) stays in the ledger, the pull request body and the build ticket draft.
 - A rule that records a decision keeps the scope of its source: the same nouns and the same qualifiers. "An amount in the total" does not become "an amount".
 - Every rule is falsifiable: a reader can describe a case that breaks it.
+- A pattern has one rule, in the spec that owns it, with an **Applies to** list of its places by screen and state. A place cites that rule and states only how it differs, with the reason. A change to the pattern then changes one row, and the list shows every place it reaches.
 - A rule states what a user sees or a role decides. A mechanic that no user can observe, such as how an import runs or what a table stores, goes to the build ticket draft.
 - A rule that asks for a mechanism the conventions do otherwise names that **convention override** in its rationale. The build ticket draft carries the exception.
 - Every number carries its reason in the rationale: why this value and not half or double.
@@ -64,7 +66,7 @@ Done when: the grid maps onto rule and edge-case IDs with no orphan cell, and no
 Draft and red-team one slice at a time. Hand the draft to fresh subagents with no drafting context, so they read it as a reviewer does. Use the prompt in [`RED-TEAM.md`](RED-TEAM.md) and the classes in [`DEFECTS.md`](DEFECTS.md), one subagent per lens, in parallel (with no subagents available, run the lenses one after another in a clean pass):
 
 - **Logic**: missing state, collision, two readings, formula, validation outcome.
-- **Language and links**: term drift, plain words, ripple, overclaim, ownership.
+- **Language and links**: term drift, plain words, ripple, missed place, overclaim, ownership.
 - **Outside world**: inference leak, design mismatch, code claim, source claim.
 - **EARS**: no response. This lens reads only the rules and the edge cases. For a spec stored as EARS requirements, it also applies EARS form.
 
@@ -143,6 +145,7 @@ A build ticket comes after its design. A slice with a design ticket gets its bui
 
 - Start from the gate draft. Bring it into agreement with the merged design: the design decides the screens and the words, and the build ticket adds no new decision.
 - Link the build ticket to the design ticket, the merged design pull request, the spec and its rule IDs.
+- A design ticket or a build ticket that changes a pattern carries its **places table**: one row for each place (screen and state), with its status: `in this ticket`, `in <ticket ID>`, `not built`, or `different on purpose` with the spec rule that says so. Build the table from the Applies to list, then search the design and the code for the pattern's component, copy and behaviour. A place found there that the list lacks is a missed place: add it to the table, and fix the spec.
 - When you work on a feature, check each of its design tickets. A design ticket with a merged pull request and no build ticket gets one. This keeps every slice moving from spec to design to build.
 
 **Ticket layout.** The engineer reads a ticket from top to bottom, with no map of numbers. Write each ticket for that reader.

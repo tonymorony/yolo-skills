@@ -77,8 +77,9 @@ In chat:
 
 1. The PR with its head SHA, the spec path with its pinned SHA, and the other rule sources.
 2. Findings, High to Low. Each gives its title, `file:line`, atom ID, the spec's words (short quote), what the page does, the evidence, the fix or decision, the owner, and whether its line is inside the diff.
-3. **On spec**: the atoms the PR meets, grouped by element, one line each.
-4. **Not reviewed**: the elements outside the PR's scope, one line.
+3. **Places**: for each pattern the PR changes, the places table from the Ripple lens, each `left out` row checked by you on the head-SHA copy.
+4. **On spec**: the atoms the PR meets, grouped by element, one line each.
+5. **Not reviewed**: the elements outside the PR's scope, one line.
 
 When the review disproves something said earlier in the conversation, correct it in the report.
 
@@ -92,7 +93,7 @@ Before posting, compare the PR's current head with the pinned SHA. When it moved
 gh api repos/<owner>/<repo>/pulls/<n>/reviews --input <scratch>/review.json
 ```
 
-`review.json` holds `commit_id` (the head SHA), `body`, `event` and `comments` (`path`, `line`, `side: "RIGHT"`, `body`; `start_line` and `start_side` for a range), one comment per finding, written as the report wrote it. GitHub takes an inline comment only on a line inside a diff hunk; a finding on an untouched line, such as a stale component, goes in `body` with its `file:line`.
+`review.json` holds `commit_id` (the head SHA), `body`, `event` and `comments` (`path`, `line`, `side: "RIGHT"`, `body`; `start_line` and `start_side` for a range), one comment per finding, written as the report wrote it. The body carries the places table of each changed pattern, so the designer covers every place in this PR or names the rest as deferred. GitHub takes an inline comment only on a line inside a diff hunk; a finding on an untouched line, such as a stale component, goes in `body` with its `file:line`.
 
 ## Several PRs
 

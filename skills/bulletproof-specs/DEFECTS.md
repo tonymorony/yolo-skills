@@ -72,6 +72,13 @@ An edit changed a rule, term or number, and another rule, edge case, open questi
 - Check: after each edit, search the whole repository for each touched ID, term, alias and number. Include the specs, glossary, agent context, app copy and plans. Search the open pull requests too: when another one edits the same row, say which merges first and what the second must carry. Does the pull request body list the same IDs as the diff? Does every hit agree? Does a sentence the edit extended still agree with its own start? Then list every row that cites each changed rule, and every row the changed rule cites. Does each row still agree with the new meaning, also where it shares no word with the edit?
 - Shape: "OQ-16 still says 'no package is left out', but BR-17 now leaves one out." / "EC-2 still says 'the next time Home loads'." / "The compensation spec's OQ-13 still gives the old formula." / "The glossary drops 'Firm principal' as an alias, but compensation BR-1 still uses it." / "The follow-up pull request still says 'pointing those lines here is a follow-up'." / "Two open pull requests both rewrite BR-5."
 
+## Missed place
+
+A rule states or changes a pattern, a behaviour that more than one screen shows, and a place that shows the pattern is missing from its Applies to list, or still states the old behaviour in its own words.
+
+- Check: name the pattern of each changed rule. Search every spec, the design and the built screens for its component, its copy and its behaviour. Is each place in the Applies to list? Does each place cite the pattern rule, and state only how it differs, with the reason?
+- Shape: "BR-61 changes the failed save on the add page, but the edit page and the review page show the same failure and are not in its Applies to list." / "EC-30 repeats the leave dialog in its own words instead of citing BR-12."
+
 ## Convention override
 
 A rule asks for a mechanism that the project's conventions do otherwise, and the spec does not say so. A builder who copies the closest sibling follows the convention and breaks the rule.

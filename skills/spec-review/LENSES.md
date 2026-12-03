@@ -18,7 +18,7 @@ Send each subagent this, with `<lens>` replaced by one section below:
 >
 > A defect already listed in `<known-findings.md>` is cited as "from #n" in one line, not derived again.
 >
-> Your final message is the report, at most 400 words: one table row per finding (atom ID, `file:line`, the spec's words in 15 words or fewer, what the page does, the evidence a reader can check, a suggested fix), then one `Checked:` line with the atom IDs you checked. Cite only what you opened in these files. With no finding, the table is "nothing found". The repo's own markup and coding conventions belong to another review; leave them out.
+> Your final message is the report, at most 400 words, plus the Ripple lens's places tables: one table row per finding (atom ID, `file:line`, the spec's words in 15 words or fewer, what the page does, the evidence a reader can check, a suggested fix), then one `Checked:` line with the atom IDs you checked. Cite only what you opened in these files. With no finding, the table is "nothing found". The repo's own markup and coding conventions belong to another review; leave them out.
 
 ## Letter
 
@@ -54,6 +54,7 @@ The PR changes a rule, a guide sentence, a token, an icon or a component. What e
 
 - Search the component library, every screen or prototype, any gallery or index of states, and the paired rule change, for the old wording, the old rule name, the old icon.
 - Check the elements the screen will use, from the trace, against the spec even where the diff does not touch them.
+- When the PR changes a **pattern**, a behaviour that more than one screen shows (a failed save, a leave dialog, an empty state), list its **places**: every screen and state in every prototype, the component library and the gallery that shows it. Find them by the pattern's component, class, hook and copy, and by the spec rule that states it and its Applies to list. Return a places table, one row per place: the place (screen and state), `file:line`, and its status: `changed here`, `deferred` (the PR body names it with a ticket), `different` (a spec rule states the difference) or `left out`. Each `left out` row is a finding.
 
 ## Claims
 
