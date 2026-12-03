@@ -38,7 +38,11 @@ Run it from the repository root. It reports:
   directly before **shall**. The row holds no "unless", "until",
   "only when" or "only if": a condition stands in a keyword clause.
   The trigger of a **When** clause is no action of the system itself.
-- stale-cite: a citation in docs/glossary.md, .argus/project.md or
+- glossary-cite: docs/glossary.md holds a rule ID (BR-, EC- or OQ-).
+  A glossary entry names the spec it comes from and cites no rule ID:
+  "(executive-insights-radar)", not "(executive-insights-radar BR-16.4)".
+  This check reads the whole glossary, whichever spec is under lint.
+- stale-cite: a citation in .argus/project.md or
   docs/plans/**/*.md names an ID that has no row in its spec, or whose
   row is Retired. A citation names its spec before the ID ("member-profile
   BR-67", "docs/specs/impact-profile.md, BR-4"), after it ("BR-45 in the
@@ -302,7 +306,7 @@ def retired(cells):
 def stale_cites(spec_text, spec_slug, specs, everyone):
     """Citations outside the specs that name no row, or a Retired row."""
     names, report, tables = spec_names(specs), [], {}
-    places = ["docs/glossary.md", ".argus/project.md"]
+    places = [".argus/project.md"]
     for root, _, files in sorted(os.walk("docs/plans")):
         places += sorted(os.path.join(root, f) for f in files if f.endswith(".md"))
     for place in places:
@@ -330,6 +334,17 @@ def stale_cites(spec_text, spec_slug, specs, everyone):
                 report.append(f"stale-cite {spec} {id_}: {place} line {n}, no such row")
             elif (retired(table[id_]) if id_ in table else all(map(retired, kids))):
                 report.append(f"stale-cite {spec} {id_}: {place} line {n}, row is Retired")
+    return report
+
+
+def glossary_cites(place="docs/glossary.md"):
+    """Each rule ID in the glossary: an entry names its spec, not a rule."""
+    if not os.path.exists(place):
+        return []
+    report = []
+    for n, line in enumerate(open(place, encoding="utf-8").read().splitlines(), 1):
+        for m in CITE.finditer(line):
+            report.append(f"glossary-cite {m.group(1)}: {place} line {n}, name the spec only")
     return report
 
 
@@ -433,6 +448,7 @@ def main(argv):
 
     slug = os.path.basename(repo_path or path)[:-3]
     report += stale_cites(text, slug, specs, everyone)
+    report += glossary_cites()
 
     if upper:
         repo_path = repo_path or path

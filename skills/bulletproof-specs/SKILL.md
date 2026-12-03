@@ -53,7 +53,7 @@ A spec that stores its rules as EARS requirements follows [`EARS.md`](EARS.md): 
 - A rule that asks for a mechanism the conventions do otherwise names that **convention override** in its rationale. The build ticket draft carries the exception.
 - Every number carries its reason in the rationale: why this value and not half or double.
 - Every computed figure has a formula, a tie rule, rounding, bounds and units, plus a worked example with real numbers under the rule.
-- Every domain noun is a glossary term, defined before first use, with one meaning. A new term goes to the user as a proposal (term, definition, aliases, example) before it enters the spec. A glossary definition says what the term is in one or two sentences and cites the rule IDs. It does not copy the conditions of a rule, because a copy drifts when the rule changes.
+- Every domain noun is a glossary term, defined before first use, with one meaning. A new term goes to the user as a proposal (term, definition, aliases, example) before it enters the spec. A glossary definition says what the term is in one or two sentences, not the conditions of a rule. It names the spec it comes from and cites no rule ID: "(executive-insights-radar)", not "(executive-insights-radar BR-16.4)". A term from several specs names each spec once. A rule ID or a copied condition goes stale when the rule changes.
 - Name each step, slice and release by its place or by what it delivers, such as "the position step" or "the import on the profile page". A reader then follows the spec with no map of the numbers. A slice number belongs only in the pull request title, the branch and the ticket (step 3). A new step name is a glossary term. Its number becomes the alias once every spec uses the name; until then, the definition names the number.
 - Every Edge Case cites the rule it applies; every Open Question follows the open-question rules at the end of this file.
 
@@ -97,7 +97,7 @@ Done when: every defect and every consequence-check gap has an answer or an Open
 
 Make the smallest edit that carries each decision; keep the surrounding sentences and the rationale, unless the decision changes the reason.
 
-**An ID is permanent.** Never renumber or reuse a BR, EC or OQ ID: the glossary, the plans, sibling specs and tickets cite it.
+**An ID is permanent.** Never renumber or reuse a BR, EC or OQ ID: the plans, sibling specs and tickets cite it.
 
 - A removed rule keeps its row and its ID. Its rule cell reads `Retired (<date>): <reason>`, and names the successor ID when one exists. The rationale cell is empty. Example: `| BR-12 | Retired (3 Dec 2026): replaced by BR-30. | |`.
 - A rule recast into several rules keeps its ID as the parent: BR-25 becomes BR-25.1, BR-25.2. A cite of BR-25 then covers each of them.
@@ -107,13 +107,13 @@ Then run the **ripple** check: search the whole repository for each rule ID, ter
 
 A search for words finds only rows that repeat the edit. A stale row often shares no word with it. So also check the **citations** of each changed rule, by meaning:
 
-1. List every row that cites the changed rule, for example with `grep -n 'BR-17\b'` over the specs, the glossary and the plans.
+1. List every row that cites the changed rule, for example with `grep -n 'BR-17\b'` over the specs and the plans.
 2. List every row that the changed rule cites.
 3. Read each row against the new meaning. Bring each row that now says something else into agreement.
 
 Then run the **diff check**: read the diff against the version before this step. Only the intended lines may change. Restore any lost line. A scripted edit, a merge and a conflict resolution lose lines most often.
 
-Then run the **lint**: `python3 -I <this skill's folder>/spec_lint.py <spec>` from the repository root. It reports duplicate, dangling and out-of-order IDs, steps and slices named by number, code citations, missing paths, rules outside a table, changed rules that are too long, and rows that break the EARS form. It also reports each citation of the spec in the glossary, the agent context and the plans that names no row, or a Retired row (`stale-cite`). Add `--all-cites` to check the citations of every spec. In a stack, add `--upper <branch>` for each higher slice and `--since <commit before your edit>`. Fix each report, or name it at the gate.
+Then run the **lint**: `python3 -I <this skill's folder>/spec_lint.py <spec>` from the repository root. It reports duplicate, dangling and out-of-order IDs, steps and slices named by number, code citations, missing paths, rules outside a table, changed rules that are too long, and rows that break the EARS form. It also reports each citation of the spec in the agent context and the plans that names no row, or a Retired row (`stale-cite`), and each rule ID in the glossary (`glossary-cite`). Add `--all-cites` to check the citations of every spec. In a stack, add `--upper <branch>` for each higher slice and `--since <commit before your edit>`. Fix each report, or name it at the gate.
 
 After a rebase, or when you take over commits from another session, re-read each commit. Check its content against the current spec and glossary. A patch that applies cleanly can still state an old decision.
 
