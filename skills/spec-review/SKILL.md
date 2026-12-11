@@ -83,6 +83,8 @@ In chat:
 
 When the review disproves something said earlier in the conversation, correct it in the report.
 
+**Spec delta.** A finding where the design is right and the spec must change is a delta, not a defect. Each time the PM accepts one (in the review, a reply or the design ticket), add a row to the "Spec delta" section of the design ticket: the rule ID, the old text, the new text and the date. Create the section when it is missing. The sync of the spec starts from this list when the design merges.
+
 ## 7. Gate
 
 Stop at the report. Post only when the user says so, as one GitHub review with an inline comment per finding. The event is `COMMENT`, unless the user names another; "request changes on major findings" means `REQUEST_CHANGES` when a High finding survives.
