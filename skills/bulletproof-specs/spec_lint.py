@@ -4,6 +4,7 @@
 Usage: python3 -I spec_lint.py <spec.md> [--upper REF ...] [--since REF]
                               [--repo-path PATH] [--rules-only] [--ears-count]
                               [--all-cites] [--growth REF]
+                              [--base REF]
 
 Run it from the repository root. It reports:
 
@@ -56,6 +57,20 @@ Run it from the repository root. It reports:
   line. A bare ID with no spec is not checked. A cite of BR-25 holds
   when the spec has BR-25 or BR-25.1. The check reads the citations of
   the spec under lint; --all-cites reads the citations of every spec.
+- alias-use: a line added or changed since --since holds an alias of
+  docs/glossary.md, outside its canonical term. An alias is a word to
+  replace. Use the term, or take the word out of the aliases when the
+  specs keep it. One report for each alias, with its first line.
+- removed-id: with --base, an ID that heads a row at REF heads none
+  now. A rule that reached the trunk keeps its row: make it Retired.
+- early-retired: with --base, a Retired row has an ID that REF does not
+  hold. The rule never reached the trunk, so delete the row.
+- changed-trail: with --base, a row whose ID REF does not hold carries
+  a "Changed (<date>)" note. Before the merge, the pull request holds
+  the history.
+- sibling-rule: with --base, another spec of the folder has more than
+  3 new rule rows since REF. A new rule in a sibling spec that changes
+  built behaviour is a pull request of its own.
 - upstack: with --upper, an ID that this file added since --since
   (default HEAD) heads a different row in a higher slice of the stack.
   --repo-path names the file in git when <spec.md> is a copy.
@@ -63,6 +78,8 @@ Run it from the repository root. It reports:
 --ears-count prints the number of rows in each pattern, and the share of
 rows that are EARS, then stops. Quote these counts when you say that a
 spec is in EARS.
+
+--base REF names the trunk, such as origin/develop.
 
 --growth REF prints the rows and the words of the spec at REF and now,
 and the rows that grew most, then stops. Give it the first commit that
@@ -100,6 +117,8 @@ SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"`(])")
 STABLE = "Numbers are stable across slices"
 NUMBERED = re.compile(r"\b(?:steps?|slices?)\s+\d+\b", re.I)
 MAX_SENTENCES, MAX_WORDS, MAX_WORDS_EARS, MAX_WORDS_OQ = 5, 20, 30, 80
+MAX_SIBLING_RULES = 3
+TRAIL = re.compile(r"\bChanged \(\d")
 KEYWORDS = ("when", "while", "if", "where")
 HIDDEN = re.compile(r"\b(unless|until|only when|only if)\b", re.I)
 PATTERNS = {"Ubiquitous": set(), "Event": {"when"}, "State": {"while"},
@@ -374,6 +393,66 @@ def glossary_cites(place="docs/glossary.md"):
     return report
 
 
+def aliases(place="docs/glossary.md"):
+    """The aliases of the glossary, and its terms, longest first."""
+    if not os.path.exists(place):
+        return [], []
+    words, terms = [], []
+    for line in open(place, encoding="utf-8").read().splitlines():
+        if line.startswith("## "):
+            terms.append(line[3:].strip())
+        elif line.startswith("**Aliases:**"):
+            words += [w.strip() for w in line[12:].split(",")
+                      if w.strip() and w.strip().lower() not in ("none", "none.", "-")]
+    return words, sorted(terms, key=len, reverse=True)
+
+
+def alias_use(text, old_lines):
+    words, terms = aliases()
+    words = [w for w in words if w.lower() not in {t.lower() for t in terms}]
+    strip = re.compile("|".join(re.escape(t) for t in terms), re.I) if terms else None
+    first, count = {}, {}
+    for n, line in enumerate(text.splitlines(), 1):
+        if line in old_lines or not strip:
+            continue
+        bare = strip.sub(" ", line)
+        for w in words:
+            hits = len(re.findall(rf"(?<![\w-]){re.escape(w)}(?![\w-])", bare, re.I))
+            if hits:
+                first.setdefault(w, n)
+                count[w] = count.get(w, 0) + hits
+    return [f"alias-use \"{w}\": line {first[w]}, {count[w]} in the changed lines"
+            for w in first]
+
+
+def against_base(text, base, repo_path, specs):
+    report = []
+    old = rows(git_show(base, repo_path))
+    for id_ in old:
+        if id_ not in rows(text):
+            report.append(f"removed-id {id_}: a row at {base}, none now")
+    for n, line in enumerate(text.splitlines(), 1):
+        m = ROW.match(line)
+        if not m or m.group(1) in old:
+            continue
+        if retired(cells_of(line)):
+            report.append(f"early-retired {m.group(1)}: line {n}, no row at {base}")
+        elif TRAIL.search(line):
+            report.append(f"changed-trail {m.group(1)}: line {n}")
+    for f in sorted(os.listdir(specs)) if os.path.isdir(specs) else []:
+        other = os.path.join(specs, f)
+        if not f.endswith(".md") or f == os.path.basename(repo_path):
+            continue
+        theirs = rows(git_show(base, other))
+        new = [m.group(1) for line in open(other, encoding="utf-8").read().splitlines()
+               if (m := ROW.match(line)) and m.group(1).startswith("BR-")
+               and m.group(1) not in theirs and not retired(cells_of(line))]
+        if len(new) > MAX_SIBLING_RULES:
+            report.append(f"sibling-rule {f[:-3]}: {len(new)} new rule rows since {base}, "
+                          f"{new[0]} to {new[-1]}")
+    return report
+
+
 def git_show(ref, path):
     out = subprocess.run(["git", "show", f"{ref}:{path}"],
                          capture_output=True, text=True)
@@ -382,7 +461,7 @@ def git_show(ref, path):
 
 def main(argv):
     path, upper, since, repo_path, only, count = None, [], "HEAD", None, False, False
-    everyone, grown = False, None
+    everyone, grown, base = False, None, None
     args = iter(argv)
     for a in args:
         if a == "--upper":
@@ -397,6 +476,8 @@ def main(argv):
             count = True
         elif a == "--all-cites":
             everyone = True
+        elif a == "--base":
+            base = next(args)
         elif a == "--growth":
             grown = next(args)
         else:
@@ -487,6 +568,9 @@ def main(argv):
     slug = os.path.basename(repo_path or path)[:-3]
     report += stale_cites(text, slug, specs, everyone)
     report += glossary_cites()
+    report += alias_use(text, old_lines)
+    if base:
+        report += against_base(text, base, repo_path or path, specs)
 
     if upper:
         repo_path = repo_path or path

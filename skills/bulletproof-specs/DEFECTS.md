@@ -100,6 +100,13 @@ A rationale says "because", "always", "cannot" or "can fix it themselves", and o
 - Check: is each rationale true for every case the rules allow?
 - Shape: "'The member can fix each of these', which is false for a member who knows only their net pay."
 
+## Rule in rationale
+
+A rationale cell states a behaviour, an exception or a case that no rule row states. A tester reads the rule column, so the behaviour has no test.
+
+- Check: read each rationale sentence alone. Does it say what the system does, or name a case where the rule does not hold? Is that behaviour or case also in a rule row? A rationale gives the reason of its row, and nothing a test needs.
+- Shape: "The rationale says 'A cancel then opens a new visit with the same opener', and no row does." / "The row says no axis gets a level above the recorded facts; the one exception stands only in its rationale."
+
 ## Validation outcome
 
 A refused input, or a choice the system drops or replaces, with no statement of what is saved, what is not saved, and where the user sees why.

@@ -4,7 +4,7 @@ The branch for a spec that is already pushed and has reviewer comments.
 
 ## Triage
 
-Read every comment, including threads GitHub collapses as outdated. When the user links one comment, read its whole thread first. A short reply often refers to an earlier comment in that thread. Group comments by root cause first: reviewers often raise one gap in parallel threads. Give each group one verdict:
+Run the trunk drift check first (`SKILL.md` step 7): a review can last days, and the trunk moves under the branch. Read every comment, including threads GitHub collapses as outdated. When the user links one comment, read its whole thread first. A short reply often refers to an earlier comment in that thread. Group comments by root cause first: reviewers often raise one gap in parallel threads. Give each group one verdict:
 
 - **Defect**: the scenario holds against the spec text. Fix it or ask the user.
 - **Confirmed**: the reviewer asks whether a reading is right, and the text already gives that reading and no other. Reply `Yes.` with the rule ID, and change nothing. A text that a tester can read two ways is a Defect.

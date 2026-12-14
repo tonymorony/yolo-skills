@@ -34,12 +34,13 @@ Done when: every cell holds an outcome, an open Open Question with its **Until t
 Cut the grid into vertical **slices**. Each slice is a part of the feature a team can build and a member can use alone: its own rules, edge cases and open questions, and later its own build ticket. The first slice is the smallest one with no open dependency.
 
 - One concept stays in one spec file. The slices build that file up, one pull request each, stacked in order (in an Argus project: `gh stack`, trunk `develop`).
-- A slice that waits on another spec or an open decision goes last, so it holds back no other slice.
+- A slice that waits on another spec, an open decision, a test or an unbuilt section goes last, so it holds back no other slice.
+- A slice changes a sibling spec only by a pointer, a new place of a pattern, or a rationale. A new rule in a sibling spec that changes built behaviour is a pull request of its own, at the bottom of the stack. Its reviewers then read one change to the built product, not a feature around it. The lint reports more than three new rule rows in a sibling spec (`sibling-rule`).
 - Changes to sibling specs and the glossary go in the slice that needs them.
 - Each slice's pull request names its place in the title and in the first line of the body, such as "Slice 1 of 3".
 - Search the tracker for every existing ticket of this feature, by the spec's name, its project and its key nouns. A teammate may have created one from a review comment. A slice that an existing ticket already covers reuses that ticket.
 
-Done when: every grid cell belongs to exactly one slice, and each slice names what it depends on. No slice duplicates an existing ticket.
+Done when: every grid cell belongs to exactly one slice, and each slice names what it depends on. The first slice depends on nothing. No slice duplicates an existing ticket.
 
 ## 4. Draft
 
@@ -67,7 +68,7 @@ Done when: the grid maps onto rule and edge-case IDs with no orphan cell, and no
 Draft and red-team one slice at a time. Hand the draft to fresh subagents with no drafting context, so they read it as a reviewer does. Use the prompt in [`RED-TEAM.md`](RED-TEAM.md) and the classes in [`DEFECTS.md`](DEFECTS.md), one subagent per lens, in parallel (with no subagents available, run the lenses one after another in a clean pass):
 
 - **Logic**: missing state, collision, two readings, formula, validation outcome.
-- **Language and links**: term drift, plain words, ripple, missed place, overclaim, ownership.
+- **Language and links**: term drift, plain words, ripple, missed place, overclaim, rule in rationale, ownership.
 - **Outside world**: inference leak, design mismatch, code claim, source claim.
 - **EARS**: no response. This lens reads only the rules and the edge cases. For a spec stored as EARS requirements, it also applies EARS form.
 
@@ -104,6 +105,8 @@ Make the smallest edit that carries each decision; keep the surrounding sentence
 
 **An ID is permanent.** Never renumber or reuse a BR, EC or OQ ID: the plans, sibling specs and tickets cite it.
 
+An ID is permanent from the merge that brings it to the trunk. Before that merge, a removed row is deleted, not retired, and its number stays unused. A changed row carries no "Changed (<date>)" note: the pull request holds the history.
+
 - A removed rule keeps its row and its ID. Its rule cell reads `Retired (<date>): <reason>`, and names the successor ID when one exists. The rationale cell is empty. Example: `| BR-12 | Retired (3 Dec 2026): replaced by BR-30. | |`.
 - A rule recast into several rules keeps its ID as the parent: BR-25 becomes BR-25.1, BR-25.2. A cite of BR-25 then covers each of them.
 - A new rule takes the next free number of its kind.
@@ -120,11 +123,13 @@ When the edit changes a rule in **another** spec, read that spec's rules on the 
 
 Then run the **diff check**: read the diff against the version before this step. Only the intended lines may change. Restore any lost line. A scripted edit, a merge and a conflict resolution lose lines most often.
 
-Then run the **lint**: `python3 -I <this skill's folder>/spec_lint.py <spec>` from the repository root. It reports duplicate, dangling and out-of-order IDs, steps and slices named by number, code citations, missing paths, rules outside a table, changed rules that are too long, and rows that break the EARS form. It also reports each citation of the spec in the agent context and the plans that names no row, or a Retired row (`stale-cite`), each rule ID in the glossary (`glossary-cite`), and each open-question row of more than 80 words (`long-question`). Add `--all-cites` to check the citations of every spec. In a stack, add `--upper <branch>` for each higher slice and `--since <commit before your edit>`. Fix each report, or name it at the gate.
+Then run the **lint**: `python3 -I <this skill's folder>/spec_lint.py <spec>` from the repository root. It reports duplicate, dangling and out-of-order IDs, steps and slices named by number, code citations, missing paths, rules outside a table, changed rules that are too long, and rows that break the EARS form. It also reports each citation of the spec in the agent context and the plans that names no row, or a Retired row (`stale-cite`), each rule ID in the glossary (`glossary-cite`), and each open-question row of more than 80 words (`long-question`). It reports an alias of the glossary in a changed line (`alias-use`). Add `--base <trunk>` to check the IDs against the trunk: a row that left with no Retired row (`removed-id`), a Retired row or a "Changed" note for an ID that the trunk never held (`early-retired`, `changed-trail`), and new rule rows in a sibling spec (`sibling-rule`). Add `--all-cites` to check the citations of every spec. In a stack, add `--upper <branch>` for each higher slice and `--since <commit before your edit>`. Fix each report, or name it at the gate.
+
+Then run the **trunk drift** check: fetch, then `python3 -I <this skill's folder>/trunk_drift.py --base <trunk> <each code path of the ledger>`. It lists each trunk commit since the branch was cut that touches a file of this change or a path of the ledger. Read each listed commit against the rules that state built behaviour. No output means the trunk left those files alone.
 
 After a rebase, or when you take over commits from another session, re-read each commit. Check its content against the current spec and glossary. A patch that applies cleanly can still state an old decision.
 
-Done when: every touched ID, term and number agrees with the edit. Every row that cites a changed rule, or that a changed rule cites, agrees with its new meaning. The diff check shows only the intended lines.
+Done when: every touched ID, term and number agrees with the edit. Every row that cites a changed rule, or that a changed rule cites, agrees with its new meaning. The diff check shows only the intended lines. Each commit that the trunk drift check lists is read.
 
 ## 8. Repeat
 

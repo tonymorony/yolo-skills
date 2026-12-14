@@ -35,7 +35,7 @@ name that OQ instead of raising it again. End with the list of rule IDs you chec
 Lenses:
 
 - **Logic**: Missing state, Collision, Two readings, Formula, Validation outcome. With a model (`MODEL.md`), this lens writes each scenario on a computed figure as inputs of the model, and reports each branch of the model that no rule states.
-- **Language and links**: Term drift, Plain words, Ripple, Missed place, Overclaim, Ownership.
+- **Language and links**: Term drift, Plain words, Ripple, Missed place, Overclaim, Rule in rationale, Ownership.
 - **Outside world**: Inference leak, Design mismatch, Code claim, Convention override, Source claim.
 - **EARS**: No response; for a spec that stores its rules as EARS requirements, also EARS form, with `EARS.md` and the full spec in place of the file below. As the spec under review, give this lens a file with the output of `spec_lint.py <spec> --rules-only`. Give it no sibling spec, design or code. That output also holds the out-of-scope list and the open questions that are open: the lens names the one that holds a point, and does not raise that point. Its closing list also holds the number of sentences in each EARS pattern.
 
