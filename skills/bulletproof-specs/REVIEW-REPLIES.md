@@ -7,11 +7,14 @@ The branch for a spec that is already pushed and has reviewer comments.
 Read every comment, including threads GitHub collapses as outdated. When the user links one comment, read its whole thread first. A short reply often refers to an earlier comment in that thread. Group comments by root cause first: reviewers often raise one gap in parallel threads. Give each group one verdict:
 
 - **Defect**: the scenario holds against the spec text. Fix it or ask the user.
+- **Confirmed**: the reviewer asks whether a reading is right, and the text already gives that reading and no other. Reply `Yes.` with the rule ID, and change nothing. A text that a tester can read two ways is a Defect.
 - **Tracked**: an Open Question already holds it. Reply with a pointer to that OQ.
 - **Design**: a design detail. Reply that the wording or layout is the design's call, and note it for the designer.
 - **Unsupported**: the proposal has no reason, or the reason fails. Reply with a counter-question.
 
 A specific proposal is still a claim. Before recommending it, check its reasoning holds: "Why 20, rather than 15 or 30?" When it fails, the recommendation is the counter-question, kept polite and concrete, with an example that shows the gap.
+
+A comment on a computed figure goes to the **model** first ([`MODEL.md`](MODEL.md)). Add the reviewer's scenario as a fixture and run it. The model's answer is the reply; the row changes only when it reads another way.
 
 In a stacked spec, read each row **upstack** before you edit it: the same row and the same IDs on every higher slice (`git show origin/<branch>:<file>`). A higher slice may already replace the row or reuse the ID.
 
@@ -19,7 +22,14 @@ A pushback needs evidence: a cited rule or format convention, the codebase's own
 
 ## Keep the round finite
 
-Every decision taken in review is new spec text, and reviewers then review it. So prefer a new Open Question to a new rule. A proposal that opens a new question becomes a new Open Question with an owner. Change a rule in this pull request only when the comment is a **Defect**. When a batch of replies brings more new comments than it closed, tell the user. The user decides when the batch ends.
+Every decision taken in review is new spec text, and reviewers then review it. So prefer a new Open Question to a new rule. A proposal that opens a new question becomes a new Open Question with an owner. Change a rule in this pull request only when the comment is a **Defect**. A procedure that no user sees, such as the steps of a test, goes to the draft of its ticket, never into an Open Question cell.
+
+Measure each batch before you triage it, from the repository root:
+
+- `python3 -I <this skill's folder>/review_batches.py <pull request number>` prints the new threads of each batch, and `falling` or `not falling`.
+- `python3 -I <this skill's folder>/spec_lint.py <spec> --growth <first reviewed commit>` prints how much the spec grew in review, and the rows that grew most.
+
+On `not falling`, show the user both outputs before any edit, with the rows that drew the most threads. Those rows are the place to cut: move them to a later slice, to an Open Question, or to a ticket. The user decides when the batch ends.
 
 ## Decisions
 
@@ -34,11 +44,12 @@ The user decides product questions themselves; write the reply as the decision. 
 
 Each later batch on the same pull request gets at least the check pass from `SKILL.md` step 8, however small its fix. This holds after the round cap too. A reviewer's next comment often lands on a fix that skipped it.
 
-Done when: every group has a verdict, every decision is recorded, and the changed rules pass the red-team.
+Done when: every group has a verdict, every decision is recorded, and the changed rules pass the red-team. Each pass has its line in the round log (`SKILL.md` step 5).
 
 ## Reply shapes
 
 - `Updated in <sha>.` + the decision in one sentence + the rule IDs changed.
+- `Yes.` + the rule ID that says so, for a Confirmed comment.
 - `No change here.` + the reason (rule, convention, counter-example or owner).
 - `New OQ-n asks this for <owner>.`
 - One fix that answers several threads: the same reply in each thread.

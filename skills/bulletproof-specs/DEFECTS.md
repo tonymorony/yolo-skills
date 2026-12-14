@@ -41,7 +41,7 @@ One word for two ideas, a synonym for a glossary term, a word used before it is 
 
 A computed figure lacks its formula, base, tie rule, method, rounding or cap; or a number appears with no reason.
 
-- Check: does a worked example with real numbers reproduce each figure? For each threshold, cap, window or floor: why this value and not half or double? What can the data actually resolve at the smallest group size? What unit does each count count (names or cities, rows or people)? Does each comparison use one basis on both sides: as paid or adjusted (for example, annualised), gross or net, one currency, one date?
+- Check: does a worked example with real numbers reproduce each figure? Does the model (`MODEL.md`) give the same result as the rule for that example, and for each state of each input? For each threshold, cap, window or floor: why this value and not half or double? What can the data actually resolve at the smallest group size? What unit does each count count (names or cities, rows or people)? Does each comparison use one basis on both sides: as paid or adjusted (for example, annualised), gross or net, one currency, one date?
 - Shape: "Which base does a months-of-base bonus multiply?" / "The part reads '50% below median': the member's amount is as paid, but the median uses adjusted amounts." / "With 34 members, neighbouring totals are 3 percentile points apart, so 'a couple of points' is finer than the cohort resolves."
 
 ## Inference leak

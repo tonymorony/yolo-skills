@@ -24,9 +24,10 @@ Before any prose, build the **grid** the rules must cover:
 - Actors × operations (open, view, add, update, remove). Open is each page that a bookmark or a second tab can reach, in each state of its record. Each cell is a story, out of scope with an owner, or refused by a rule.
 - For each rule, each input × its states: present, absent, zero, at the boundary, stale, not yet computed, changed mid-session.
 - For each figure shown: who sees it, the smallest group it is drawn from, and how often it changes.
+- For each figure that reads more than one input, or more than one record: a **model**, built and run before any rule of that figure. See [`MODEL.md`](MODEL.md).
 - For each **pattern**, a behaviour that more than one screen shows (a failed save, a leave dialog, an empty state): its **places**, every screen and state of this spec and of its siblings that shows it, in the design and in the built product.
 
-Done when: every cell holds an outcome, an open Open Question with its **Until then** outcome, or an out-of-scope line naming where it lives. Every pattern lists its places.
+Done when: every cell holds an outcome, an open Open Question with its **Until then** outcome, or an out-of-scope line naming where it lives. Every pattern lists its places. Every model passes.
 
 ## 3. Slice
 
@@ -72,6 +73,8 @@ Draft and red-team one slice at a time. Hand the draft to fresh subagents with n
 
 Triage every finding into one verdict: **defect** (fix or ask), **tracked** (an Open Question already holds it; point to it), **design** (a design detail; note it for the designer), or **unsupported** (drop it, with the reason). Verify each defect yourself against the spec text before you keep it.
 
+Write each pass into the **round log**, one line: the slice, the round, the kind of pass (full, changed rules, check), its lenses, the findings, and the defects still open. The gate reads this log.
+
 Done when: every finding carries a verdict and every defect carries either a proposed edit or a question for the user.
 
 ## 6. Grill
@@ -82,7 +85,7 @@ Put each decision to the user, one at a time. For each question give, in plain w
 2. A concrete example with a persona and real figures that shows the gap.
 3. The options, with your recommendation first and its reason.
 
-Wait for the answer before the next question. Check each answer against the ledger and the sibling specs before you record it; a conflict becomes the next question.
+Wait for the answer before the next question. A decision that changes a computation or a refresh is a question of its own. An answer to a whole list, such as "all recommended", does not cover it: ask it again alone. Check each answer against the ledger and the sibling specs before you record it; a conflict becomes the next question.
 
 Run each answer through the grid before you record it. This is the **consequence check**. Ask four things:
 
@@ -117,7 +120,7 @@ When the edit changes a rule in **another** spec, read that spec's rules on the 
 
 Then run the **diff check**: read the diff against the version before this step. Only the intended lines may change. Restore any lost line. A scripted edit, a merge and a conflict resolution lose lines most often.
 
-Then run the **lint**: `python3 -I <this skill's folder>/spec_lint.py <spec>` from the repository root. It reports duplicate, dangling and out-of-order IDs, steps and slices named by number, code citations, missing paths, rules outside a table, changed rules that are too long, and rows that break the EARS form. It also reports each citation of the spec in the agent context and the plans that names no row, or a Retired row (`stale-cite`), and each rule ID in the glossary (`glossary-cite`). Add `--all-cites` to check the citations of every spec. In a stack, add `--upper <branch>` for each higher slice and `--since <commit before your edit>`. Fix each report, or name it at the gate.
+Then run the **lint**: `python3 -I <this skill's folder>/spec_lint.py <spec>` from the repository root. It reports duplicate, dangling and out-of-order IDs, steps and slices named by number, code citations, missing paths, rules outside a table, changed rules that are too long, and rows that break the EARS form. It also reports each citation of the spec in the agent context and the plans that names no row, or a Retired row (`stale-cite`), each rule ID in the glossary (`glossary-cite`), and each open-question row of more than 80 words (`long-question`). Add `--all-cites` to check the citations of every spec. In a stack, add `--upper <branch>` for each higher slice and `--since <commit before your edit>`. Fix each report, or name it at the gate.
 
 After a rebase, or when you take over commits from another session, re-read each commit. Check its content against the current spec and glossary. A patch that applies cleanly can still state an old decision.
 
@@ -137,9 +140,9 @@ Done when: one full pass returns zero defects (only tracked, design or unsupport
 
 ## 9. Gate
 
-Enter the gate only when no open Open Question blocks the first build.
+Enter the gate only when no open Open Question blocks the first build, and the round log holds the Done line of step 8 for this slice. With no such line, run the missing pass. When the user wants the gate now, name the missing pass in the first line of the gate.
 
-Show the user the diff, the list of decisions taken (with dates), the open Open Questions with their **Blocks** and **Until then**, and the ticket drafts (build tickets, design tickets, notes on owning tickets). Then stop. Commit, push, open or update a pull request only after the user says so in plain words, for this change. Keep a spec pull request to documents, and run no setup that changes dependencies; a code or copy change the spec implies goes to a follow-up ticket.
+Show the user the diff, the round log, each step that was skipped or cut short, the list of decisions taken (with dates), the open Open Questions with their **Blocks** and **Until then**, and the ticket drafts (build tickets, design tickets, notes on owning tickets). Then stop. Commit, push, open or update a pull request only after the user says so in plain words, for this change. Keep a spec pull request to documents, and run no setup that changes dependencies; a code or copy change the spec implies goes to a follow-up ticket.
 
 Done when: the user has said go, revise or stop for this diff. On go, commit and push. On revise, return to step 7.
 
@@ -170,6 +173,7 @@ An open question is a hole a reviewer can attack, so each one is either closed o
 - **Open**: each carries an owner (a role, never a person), **Blocks** (the first build, a named later spec or ticket, or nothing) and **Until then** (the behaviour this spec states meanwhile, as a rule ID). A fenced question leaves no grid cell empty.
 - **Blocks the first build**: such a question stays in the grill until it is decided; it never reaches the gate as open.
 - **A pointer is not a fence**: a rule that hands a case to a ticket or a later spec still needs an open Open Question row with **Blocks** and **Until then**. Otherwise an engineer who builds from the spec finds no state for that case.
+- **A test is not a rule**: a question that waits for a test, a spike or a study states its pass condition in two sentences or fewer, and names the ticket of the test. The procedure of the test goes to the draft of that ticket. The lint reports a longer question (`long-question`).
 - **Owned elsewhere**: a question a later spec owns is a pointer to that spec's ticket. At the gate, draft a note for that ticket. Post the note after the spec pull request is merged.
 
 ## Writing

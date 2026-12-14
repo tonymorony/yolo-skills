@@ -3,7 +3,7 @@
 
 Usage: python3 -I spec_lint.py <spec.md> [--upper REF ...] [--since REF]
                               [--repo-path PATH] [--rules-only] [--ears-count]
-                              [--all-cites]
+                              [--all-cites] [--growth REF]
 
 Run it from the repository root. It reports:
 
@@ -25,6 +25,10 @@ Run it from the repository root. It reports:
 - long-rule: a rule cell holds more than 5 sentences; split the rule.
 - long-sentence: a sentence in a rule cell has more than 20 words.
   Both size checks read only the rows added or changed since --since.
+- long-question: an open-question row added or changed since --since
+  holds more than 80 words, open or resolved. A question that long holds a rule or the
+  procedure of a test. A rule gets a row of its own; a procedure goes
+  to the ticket that owns it.
 - numbered-name: a line added or changed since --since names a step
   or a slice by its number ("step 1", "slice 2"); name it by its place
   or by what it delivers.
@@ -60,6 +64,11 @@ Run it from the repository root. It reports:
 rows that are EARS, then stops. Quote these counts when you say that a
 spec is in EARS.
 
+--growth REF prints the rows and the words of the spec at REF and now,
+and the rows that grew most, then stops. Give it the first commit that
+reviewers saw. A spec that grows in review gives reviewers new text to
+review, so show these numbers with each batch of review answers.
+
 --rules-only prints each rule (ID, rule cell), each edge case (ID,
 scenario => outcome) and each line that orphan-rule finds, then stops.
 It also prints the out-of-scope list and each open question that is
@@ -90,7 +99,7 @@ CODE = re.compile(r"`([\w./-]+\.[a-z]{1,5})(:\d+(?:-\d+)?)?`")
 SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"`(])")
 STABLE = "Numbers are stable across slices"
 NUMBERED = re.compile(r"\b(?:steps?|slices?)\s+\d+\b", re.I)
-MAX_SENTENCES, MAX_WORDS, MAX_WORDS_EARS = 5, 20, 30
+MAX_SENTENCES, MAX_WORDS, MAX_WORDS_EARS, MAX_WORDS_OQ = 5, 20, 30, 80
 KEYWORDS = ("when", "while", "if", "where")
 HIDDEN = re.compile(r"\b(unless|until|only when|only if)\b", re.I)
 PATTERNS = {"Ubiquitous": set(), "Event": {"when"}, "State": {"while"},
@@ -221,6 +230,23 @@ def rules_only(text):
             print(f"{m.group(1)}\t{cells[1]} => {cells[2]}")
         elif n in loose:
             print(f"(no ID, line {n})\t{loose[n]}")
+
+
+def row_words(text):
+    """Map each ID to the number of words in its row, the ID left out."""
+    return {m.group(1): len(" ".join(cells_of(line)[1:]).split())
+            for line in text.splitlines() if (m := ROW.match(line))}
+
+
+def growth(text, old, ref):
+    now, then = row_words(text), row_words(old)
+    print(f"rows: {len(then)} at {ref}, {len(now)} now ({len(now) - len(then):+d})")
+    print(f"words: {len(old.split())} at {ref}, {len(text.split())} now "
+          f"({len(text.split()) - len(old.split()):+d})")
+    grew = sorted(((now[i] - then.get(i, 0), i) for i in now), reverse=True)
+    for more, id_ in grew[:5]:
+        if more > 0:
+            print(f"  {id_}: {then.get(id_, 0)} to {now[id_]} words")
 
 
 def is_spec(word, specs):
@@ -356,7 +382,7 @@ def git_show(ref, path):
 
 def main(argv):
     path, upper, since, repo_path, only, count = None, [], "HEAD", None, False, False
-    everyone = False
+    everyone, grown = False, None
     args = iter(argv)
     for a in args:
         if a == "--upper":
@@ -371,6 +397,8 @@ def main(argv):
             count = True
         elif a == "--all-cites":
             everyone = True
+        elif a == "--growth":
+            grown = next(args)
         else:
             path = a
     if not path:
@@ -378,6 +406,9 @@ def main(argv):
     text = open(path, encoding="utf-8").read()
     if only or count:
         (rules_only if only else ears_count)(text)
+        sys.exit(0)
+    if grown:
+        growth(text, git_show(grown, repo_path or path), grown)
         sys.exit(0)
     specs = os.path.dirname(repo_path or path)
     defined = rows(text)
@@ -414,6 +445,13 @@ def main(argv):
                 report.append(f"long-sentence {id_}: line {n}, {len(x.split())} words: {x[:50]}...")
 
     old_lines = set(git_show(since, repo_path or path).splitlines())
+    for n, line in enumerate(text.splitlines(), 1):
+        m = ROW.match(line)
+        if m and m.group(1).startswith("OQ-") and line not in old_lines:
+            cells = cells_of(line)
+            words = len(" ".join(cells[1:]).split())
+            if words > MAX_WORDS_OQ:
+                report.append(f"long-question {m.group(1)}: line {n}, {words} words")
     for n, line in enumerate(text.splitlines(), 1):
         if line not in old_lines:
             for m in NUMBERED.finditer(line):
