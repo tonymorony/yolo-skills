@@ -129,6 +129,8 @@ Stop after three rounds that still find defects. Each round costs a full review,
 
 The cap limits full rounds. It does not exempt an edit from review. Every edit that will be pushed gets one **check pass**: a fresh subagent with the Logic and the Language and links lenses reads the changed rows and every row that cites them. A check pass on a fix reads only the rows that fix changed. A fix that applies an outcome the user already approved ends the batch; name it at the gate as unchecked. This holds after round three, and for every fix after the gate. A quick fix with no check pass is where reviewers find the next defect.
 
+**A spec in review stays small.** When the rounds answer review comments on an open pull request, the pull request takes only two kinds of edit: the answer to each review thread, and the fix of each defect that this change brought in. A small defect that no reviewer asked for and that this change did not bring in (older text, an extra minor rule, current app behaviour that the spec does not state) is not edited there. Collect such defects into one chore ticket of the spec for this pull request, after a search of the tracker for a ticket that covers them, and show its text at the gate. The fix then waits for its turn, and no defect is lost. A tracked defect counts as tracked in the Done line below.
+
 Done when: one full pass returns zero defects (only tracked, design or unsupported verdicts). After round three, done when the user has answered every defect left.
 
 ## 9. Gate
