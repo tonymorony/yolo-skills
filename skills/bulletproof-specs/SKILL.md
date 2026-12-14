@@ -113,6 +113,8 @@ A search for words finds only rows that repeat the edit. A stale row often share
 2. List every row that the changed rule cites.
 3. Read each row against the new meaning. Bring each row that now says something else into agreement.
 
+When the edit changes a rule in **another** spec, read that spec's rules on the same behaviour, not only the rows that cite the changed rule. Two specs can define one event two ways and share no ID: "the visit ends with a drafted change" in one, "the warning ends the visit" in another. Read each such rule against the new meaning, and bring both into agreement. When the changed rule states behaviour that is already built, read the code too: an exception the app already has is a rule the spec must state.
+
 Then run the **diff check**: read the diff against the version before this step. Only the intended lines may change. Restore any lost line. A scripted edit, a merge and a conflict resolution lose lines most often.
 
 Then run the **lint**: `python3 -I <this skill's folder>/spec_lint.py <spec>` from the repository root. It reports duplicate, dangling and out-of-order IDs, steps and slices named by number, code citations, missing paths, rules outside a table, changed rules that are too long, and rows that break the EARS form. It also reports each citation of the spec in the agent context and the plans that names no row, or a Retired row (`stale-cite`), and each rule ID in the glossary (`glossary-cite`). Add `--all-cites` to check the citations of every spec. In a stack, add `--upper <branch>` for each higher slice and `--since <commit before your edit>`. Fix each report, or name it at the gate.
