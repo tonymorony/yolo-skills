@@ -166,9 +166,14 @@ A **design sync** is the exception to "tickets come after the spec". When a merg
 
 - **A story holds its own acceptance criteria.** When a build ticket is split into stories (sub-issues), write the full text of each criterion in the story that builds it, numbered from 1. Never write "AC 4 of <parent>": the engineer must not open a second ticket to learn what to build. A criterion that two stories share is split into its sentences, and each story gets its own sentences.
 - **The parent is a short hub.** It keeps the Why, one table (story, what the member gets, size), the build order, the release condition, the design links, the technical considerations that more than one story shares, the dependencies and the spec. It has no list of acceptance criteria.
+- **The hub's Spec section is the scope.** It lists every rule ID of the slice, as IDs and ranges. Each ID in it is built by a story criterion, or listed in a "Later" row of the story table. A story's Business Rules list holds only IDs that its own criteria cite.
+- **The release condition names its switch and its hold.** Name the story that makes the slice reachable, and what keeps it out of production until then. When each story is safe to release alone, write "each story releases alone".
 - **Write the order as a numbered list**, one step for each line, not as a paragraph. Example: "1. WEB-312 first. 2. Then WEB-321 and WEB-314, in any order."
 - **A link to a ticket shows only its ID.** Write a plain Markdown link, `[WEB-312](<ticket URL>)`. In Linear, the rich mention (`<issue … />`, or a pasted URL) shows the full title of the ticket, and a line of three titles cannot be read. The title belongs in the table, in its own column, when the reader needs it.
-- **Before you post**, read the ticket as it shows in the tracker, once from top to bottom. Each link shows only its ID, and no section points to a criterion in another ticket.
+- **Before you post**, write the hub and each story to a file and run `ticket_lint.py <spec> <hub> <stories>`. It reports a scope rule that no story builds, a listed rule that no criterion cites, a stale cite, a pointer to another ticket's criterion, a rich mention and a hub with no release switch. Then read each ticket as it shows in the tracker, once from top to bottom.
+- **Red-team the tickets** before you post them, as the spec was (step 8): one full pass with the lenses of [`RED-TEAM.md`](RED-TEAM.md) and the Engineer lens, on the hub and every story, against the spec and the merged design. A fix gets a check pass.
+
+Done when: `ticket_lint.py` prints nothing, and one full pass on the tickets returns zero material defects. Show the round log of the tickets with the drafts.
 
 ## Open Questions
 

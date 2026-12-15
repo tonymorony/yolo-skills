@@ -15,7 +15,7 @@ Model of the computed figures: <path, or "none">
 Decisions taken since the last pass: <list, or "none">
 Rules in scope: <all, or the changed rule IDs>
 
-Your lens: <Logic | Language and links | Outside world | EARS>
+Your lens: <Logic | Language and links | Outside world | EARS | Engineer>
 Apply every class of your lens from <path to DEFECTS.md>, to every rule, edge case,
 open question and story in scope. Exhaustive: every rule in scope checked against every class.
 Report only a material finding, as defined under "Material" in <path to RED-TEAM.md>.
@@ -38,6 +38,7 @@ Lenses:
 - **Logic**: Missing state, Collision, Two readings, Formula, Validation outcome. With a model (`MODEL.md`), this lens writes each scenario on a computed figure as inputs of the model, and reports each branch of the model that no rule states.
 - **Language and links**: Term drift, Ripple, Missed place, Overclaim, Rule in rationale, Ownership.
 - **Outside world**: Inference leak, Design mismatch, Code claim, Convention override, Source claim.
+- **Engineer**, for build tickets only: a developer builds and tests each criterion from this ticket alone, with no question back. Check each story: every rule in the hub's scope that the story owns is stated in a criterion, not only listed (`ticket_lint.py` checks the IDs; this lens checks the sentence); each criterion has an observable result; the release switch and hold of the hub are real. Give this lens the hub, the stories, the spec and the merged design.
 - **EARS**: No response. As the spec under review, give this lens a file with the output of `spec_lint.py <spec> --rules-only`. Give it no sibling spec, design or code. That output also holds the out-of-scope list and the open questions that are open: the lens names the one that holds a point, and does not raise that point. Its closing list also holds the number of sentences in each EARS pattern.
 
 The closing list of checked rule IDs is the completion check: a lens that skipped a rule in scope runs again on that rule.
