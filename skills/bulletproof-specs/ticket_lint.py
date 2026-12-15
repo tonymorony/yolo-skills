@@ -12,13 +12,15 @@ ID (a "Later" row) may list IDs too; they count as built later. It reports:
 
 - no-scope: the hub has no Spec section that cites this spec.
 - uncovered: a rule in the scope that no story criterion cites. Only the
-  Acceptance Criteria and Technical Considerations count. A range "BR-18.2
-  to BR-18.10" names each row between; a bare BR-26 names all its sub-rows.
+  Acceptance Criteria and Technical Considerations count, the hub's own
+  Technical Considerations included. A range "BR-18.2 to BR-18.10" names
+  each row between; a bare BR-26 names all its sub-rows.
 - parent-cite: a criterion cites a bare rule ID that has sub-rules (BR-26
   for BR-26.1 to BR-26.5). A whole-rule cite hides a sub-rule that no
   sentence states; cite the sub-rules the criterion states.
-- outside-scope: a criterion cites a rule that the hub's Spec section
-  leaves out. Add it to the scope, or move it to the story that owns it.
+- outside-scope: a criterion cites a rule (BR, not an EC example) that
+  the hub's Spec section leaves out. Add it to the scope, or move it to
+  the story that owns it.
 - listed-not-used: a story lists an ID under Business Rules, and its
   criteria cite none of its rows. The list then claims a rule that no
   sentence builds.
@@ -51,7 +53,7 @@ ONE = r"((?:BR|EC|OQ)-\d+(?:\.\d+)?)"
 RANGE = re.compile(ONE + r"\s+to\s+" + ONE)
 H2 = re.compile(r"^#{1,3}\s+(.+?)\s*$")
 CROSS_AC = re.compile(r"\bACs?\s*\d+(?:\s*(?:to|and|,)\s*\d+)*\s+(?:of|in)\s+\[?[A-Z]+-\d+", re.I)
-MENTION = re.compile(r"<issue\b|(?<![(<])https://linear\.app/[\w-]+/issue/[A-Z]+-\d+(?![^\s)]*>?\))")
+MENTION = re.compile(r"<(?:issue|pull-request)\b|(?<![(<])https://linear\.app/[\w-]+/issue/[A-Z]+-\d+(?![^\s)]*>?\))")
 LINKED = re.compile(r"\[[^\]]*\]\([^)]*\)|<[^>\s]*>|https?://\S+|`[^`]*`")
 BARE_TICKET = re.compile(r"(?<![\w/\[-])(?!(?:BR|EC|OQ|AC|UC|ER|EG)-)[A-Z]{2,5}-\d+\b")
 TICKET = re.compile(r"\b[A-Z]{2,5}-\d+\b")
@@ -173,9 +175,12 @@ def main(argv):
             bare = BARE_TICKET.findall(LINKED.sub(" ", line))
             if MENTION.search(line) or bare:
                 report.append(f"rich-mention {label(path)} line {n}: write [ID](<url>)")
-        if path == hub_path:
-            continue
         parts = sections(text)
+        if path == hub_path:
+            # Shared Technical Considerations of the hub build rules for every story.
+            hub_tc = "\n".join(v for k, v in parts.items() if k.startswith("technical considerations"))
+            covered |= set().union(*[leaves(i, rows) for i in cited_ids(hub_tc, rows, names, slug)] or [set()])
+            continue
         built_text = "\n".join(v for k, v in parts.items() if k.startswith(CRITERIA))
         named = cited_ids(built_text, rows, names, slug)
         built = set().union(*[leaves(i, rows) for i in named] or [set()])
@@ -202,7 +207,7 @@ def main(argv):
         for i in sorted(scope - covered - later, key=key):
             report.append(f"uncovered {i}: in the scope of {label(hub_path)}, stated by no story criterion")
         for story, built in stories.items():
-            for i in sorted(built - scope, key=key):
+            for i in sorted(i for i in built - scope if i.startswith("BR-")):
                 report.append(f"outside-scope {story} {i}: cited by a criterion, missing from the Spec "
                               f"section of {label(hub_path)}")
     release = next((v for k, v in sections(hub).items() if k.startswith("release")), None)
