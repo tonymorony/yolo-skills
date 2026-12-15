@@ -29,7 +29,7 @@ A requirement is one sentence in one of these forms, word for word. The keywords
 
 ## Constraints
 
-Each row with an EARS pattern meets all of these. The lint tests 1 to 6 (`ears-pattern`). The EARS form class of `DEFECTS.md` tests 7 to 11.
+Each row with an EARS pattern meets all of these. The lint tests 1 to 6 (`ears-pattern`). The EARS form class of `DEFECTS.md` tests 7 to 11 in a recast (below). In a red-team pass, the form is not material (`RED-TEAM.md`).
 
 1. **One sentence, one "shall".** Two responses are two rows.
 2. **The system is the subject.** "the \<system\>" stands directly before "shall". The system is the product, or one named part of it: a page, a section, a field. Name one system in a row.

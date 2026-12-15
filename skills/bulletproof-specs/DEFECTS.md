@@ -2,6 +2,8 @@
 
 The classes reviewers raised on real spec pull requests, largest first. Each has its leading word, what it looks like, the self-check that catches it, and an example of the shape.
 
+A finding of any class is a defect only when it is material (`RED-TEAM.md`, Material).
+
 ## Code claim
 
 A statement about current behaviour, limits, callers, cited rule numbers or cited tickets that nobody checked at its source.
@@ -57,13 +59,6 @@ The spec and the current design disagree: an element with no rule, a rule with n
 
 - Check: walk every element of every frame. Does each map to a rule? Does each rule have an element? Do the labels match the spec's words? Record the spec as the decision; list design changes for the designer.
 - Shape: "The design draws one column per pay band with a count above it; the spec says nothing of counts."
-
-## Plain words
-
-A sentence breaks the writing rules in `SKILL.md`: over 20 words, more than one idea, passive voice, an idiom or metaphor, a judgement word ("simple", "clean", "obviously"), or a synonym for a word used earlier.
-
-- Check: does each sentence give one idea in 20 words or fewer, in the active voice? Does each idea keep one word throughout?
-- Shape: "The threshold, which is optional and only shown when the member is open, is cleared if the status is later changed to not looking, keeping data clean." (one sentence, four ideas, a judgement word)
 
 ## Ripple
 
@@ -123,7 +118,7 @@ A rule sentence states a constraint or a state, and no response of the system. T
 
 ## EARS form
 
-Only for a spec that stores its rules as EARS requirements (`EARS.md`). A row carries an EARS label and does not have the EARS form, or the form hides what the rule needs.
+Only for a recast into EARS requirements (`EARS.md`), where the form is the work. A row carries an EARS label and does not have the EARS form, or the form hides what the rule needs.
 
 - Check: read each row with an EARS pattern against constraints 7 to 11 of `EARS.md`, and each Definition and Permission row against "Rows that are not EARS". Does a Ubiquitous row hold only after an event or in a state? Does a When clause hold a state, or a While clause an event or a state of the document? Does an If name a normal, wanted case? Does the response join two things, or name nothing that a tester can observe? Does a Definition row state a behaviour? When the spec is a recast, compare each source sentence with its rows: the same nouns, qualifiers, bounds and cites.
 - Shape: "'The platform shall count the kept statements and save the add in one step.' The row hides its trigger, the add." / "'While no rule of this spec says so' is a state of the document." / "'If a save holds no edit' is a normal case, so it takes When." / "'When the radar compares change types, themes or facts' covers three cases; the source rule covers each comparison." / "'None excludes the other values' was lost in the recast."

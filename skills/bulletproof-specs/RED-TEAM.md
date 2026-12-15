@@ -18,6 +18,7 @@ Rules in scope: <all, or the changed rule IDs>
 Your lens: <Logic | Language and links | Outside world | EARS>
 Apply every class of your lens from <path to DEFECTS.md>, to every rule, edge case,
 open question and story in scope. Exhaustive: every rule in scope checked against every class.
+Report only a material finding, as defined under "Material" in <path to RED-TEAM.md>.
 
 Report each finding as:
 - Class
@@ -35,11 +36,25 @@ name that OQ instead of raising it again. End with the list of rule IDs you chec
 Lenses:
 
 - **Logic**: Missing state, Collision, Two readings, Formula, Validation outcome. With a model (`MODEL.md`), this lens writes each scenario on a computed figure as inputs of the model, and reports each branch of the model that no rule states.
-- **Language and links**: Term drift, Plain words, Ripple, Missed place, Overclaim, Rule in rationale, Ownership.
+- **Language and links**: Term drift, Ripple, Missed place, Overclaim, Rule in rationale, Ownership.
 - **Outside world**: Inference leak, Design mismatch, Code claim, Convention override, Source claim.
-- **EARS**: No response; for a spec that stores its rules as EARS requirements, also EARS form, with `EARS.md` and the full spec in place of the file below. As the spec under review, give this lens a file with the output of `spec_lint.py <spec> --rules-only`. Give it no sibling spec, design or code. That output also holds the out-of-scope list and the open questions that are open: the lens names the one that holds a point, and does not raise that point. Its closing list also holds the number of sentences in each EARS pattern.
+- **EARS**: No response. As the spec under review, give this lens a file with the output of `spec_lint.py <spec> --rules-only`. Give it no sibling spec, design or code. That output also holds the out-of-scope list and the open questions that are open: the lens names the one that holds a point, and does not raise that point. Its closing list also holds the number of sentences in each EARS pattern.
 
 The closing list of checked rule IDs is the completion check: a lens that skipped a rule in scope runs again on that rule.
+
+## Material
+
+A finding is a **defect** only when it is **material**: it changes what a user sees or does, or what a developer builds. These are material:
+
+- a behaviour that is missing, or that two rules state two ways;
+- a gap between the design and the spec;
+- a case where a developer must make a decision before building it.
+
+A timing race, such as a save that stops while the next page fails, is material only when it is likely in normal use or loses the user's data.
+
+The text form is not material: the EARS sentence form, the sentence length, the plain-words style, the wording of a rationale, the tidiness of a cross-reference. The lint checks the text form where a script can (`spec_lint.py`, `SKILL.md` step 7). Fix a text-form finding in the pull request only when the lint fails, and never put one in a ticket. A form finding that hides a missing or contradictory behaviour is material, under the class of that behaviour.
+
+"Zero defects" in the stop condition (`SKILL.md` step 8) counts material defects only. A full pass whose findings are all text form or unlikely races returns zero defects.
 
 After a grill or a batch of review replies, run every lens on the changed rules before the gate. Put the decisions in the prompt. This pass counts as a round under the cap in `SKILL.md` step 8.
 

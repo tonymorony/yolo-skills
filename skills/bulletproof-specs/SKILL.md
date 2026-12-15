@@ -68,11 +68,11 @@ Done when: the grid maps onto rule and edge-case IDs with no orphan cell, and no
 Draft and red-team one slice at a time. Hand the draft to fresh subagents with no drafting context, so they read it as a reviewer does. Use the prompt in [`RED-TEAM.md`](RED-TEAM.md) and the classes in [`DEFECTS.md`](DEFECTS.md), one subagent per lens, in parallel (with no subagents available, run the lenses one after another in a clean pass):
 
 - **Logic**: missing state, collision, two readings, formula, validation outcome.
-- **Language and links**: term drift, plain words, ripple, missed place, overclaim, rule in rationale, ownership.
+- **Language and links**: term drift, ripple, missed place, overclaim, rule in rationale, ownership.
 - **Outside world**: inference leak, design mismatch, code claim, source claim.
-- **EARS**: no response. This lens reads only the rules and the edge cases. For a spec stored as EARS requirements, it also applies EARS form.
+- **EARS**: no response. This lens reads only the rules and the edge cases.
 
-Triage every finding into one verdict: **defect** (fix or ask), **tracked** (an Open Question already holds it; point to it), **design** (a design detail; note it for the designer), or **unsupported** (drop it, with the reason). Verify each defect yourself against the spec text before you keep it.
+Triage every finding into one verdict: **defect** (a **material** finding, as `RED-TEAM.md` defines it; fix or ask), **immaterial** (text form or an unlikely race; drop it), **tracked** (an Open Question already holds it; point to it), **design** (a design detail; note it for the designer), or **unsupported** (drop it, with the reason). Verify each defect yourself against the spec text before you keep it.
 
 Write each pass into the **round log**, one line: the slice, the round, the kind of pass (full, changed rules, check), its lenses, the findings, and the defects still open. The gate reads this log.
 
@@ -139,9 +139,9 @@ Stop after three rounds that still find defects. Each round costs a full review,
 
 The cap limits full rounds. It does not exempt an edit from review. Every edit that will be pushed gets one **check pass**: a fresh subagent with the Logic and the Language and links lenses reads the changed rows and every row that cites them. A check pass on a fix reads only the rows that fix changed. A fix that applies an outcome the user already approved ends the batch; name it at the gate as unchecked. This holds after round three, and for every fix after the gate. A quick fix with no check pass is where reviewers find the next defect.
 
-**A spec in review stays small.** When the rounds answer review comments on an open pull request, sort each defect that no reviewer asked for by one test: does it break something once the pull request merges? Fix it in the pull request when, after the merge, two specs would state one behaviour two ways, a spec would contradict the built app, or the agent context or the glossary would be wrong. Otherwise the defect stays inside this spec and breaks nothing on the trunk: a wording point, a minor edge, an older defect in a part this pull request does not touch. Collect such defects into one chore ticket of the spec for this pull request, after a search of the tracker for a ticket that covers them, and show its text at the gate. The fix then waits for its turn, and no defect is lost. A tracked defect counts as tracked in the Done line below.
+**A spec in review stays small.** When the rounds answer review comments on an open pull request, sort each material defect that no reviewer asked for by one test: does it break something once the pull request merges? Fix it in the pull request when, after the merge, two specs would state one behaviour two ways, a spec would contradict the built app, or the agent context or the glossary would be wrong. Otherwise the defect stays inside this spec and breaks nothing on the trunk: a minor edge, an older defect in a part this pull request does not touch. Collect such defects into one chore ticket of the spec for this pull request, after a search of the tracker for a ticket that covers them, and show its text at the gate. The ticket holds material defects only. The fix then waits for its turn, and no defect is lost. A tracked defect counts as tracked in the Done line below.
 
-Done when: one full pass returns zero defects (only tracked, design or unsupported verdicts). After round three, done when the user has answered every defect left.
+Done when: one full pass returns zero material defects (only immaterial, tracked, design or unsupported verdicts). After round three, done when the user has answered every defect left.
 
 ## 9. Gate
 
