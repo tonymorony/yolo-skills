@@ -94,7 +94,8 @@ def expand(start, end, rows):
     lo = k0[1:]
     hi = (k1[1], k1[2] if k1[2] >= 0 else 10 ** 6)
     ends = {e for e in (start, end) if not any(r.startswith(e + ".") for r in rows)}
-    return {r for r in rows if key(r)[0] == k0[0] and lo <= key(r)[1:] <= hi} | ends
+    inside = {r for r in rows if key(r)[0] == k0[0] and lo <= key(r)[1:] <= hi and not rows[r]}
+    return inside | ends
 
 
 def foreign_cites(text, names, slug):
