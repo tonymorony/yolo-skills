@@ -26,8 +26,9 @@ ID (a "Later" row) may list IDs too; they count as built later. It reports:
   row is Retired.
 - cross-ticket-ac: a ticket points to a criterion of another ticket
   ("AC 4 of WEB-290"). Each story holds the full text of its criteria.
-- rich-mention: a ticket links another ticket by a rich mention
-  (`<issue ...>`) or a bare URL. Write `[WEB-312](<url>)`: the ID only.
+- rich-mention: a ticket names another ticket by a bare ID, a rich mention
+  (`<issue ...>`) or a bare URL. Linear shows each as a card with the whole
+  title. Write `[WEB-312](<url>)`: the ID only.
 - no-release: the hub has no Release section, or its Release section names
   no ticket and does not say "each story releases alone". The section names
   the story that switches the slice on, and what keeps it off in production
@@ -51,6 +52,8 @@ RANGE = re.compile(ONE + r"\s+to\s+" + ONE)
 H2 = re.compile(r"^#{1,3}\s+(.+?)\s*$")
 CROSS_AC = re.compile(r"\bACs?\s*\d+(?:\s*(?:to|and|,)\s*\d+)*\s+(?:of|in)\s+\[?[A-Z]+-\d+", re.I)
 MENTION = re.compile(r"<issue\b|(?<![(<])https://linear\.app/[\w-]+/issue/[A-Z]+-\d+(?![^\s)]*>?\))")
+LINKED = re.compile(r"\[[^\]]*\]\([^)]*\)|<[^>\s]*>|https?://\S+|`[^`]*`")
+BARE_TICKET = re.compile(r"(?<![\w/\[-])(?!(?:BR|EC|OQ|AC|UC|ER|EG)-)[A-Z]{2,5}-\d+\b")
 TICKET = re.compile(r"\b[A-Z]{2,5}-\d+\b")
 RELEASES_ALONE = re.compile(r"each story releases alone", re.I)
 CRITERIA = ("acceptance criteria", "technical considerations")
@@ -167,7 +170,8 @@ def main(argv):
         for n, line in enumerate(text.splitlines(), 1):
             if CROSS_AC.search(line):
                 report.append(f"cross-ticket-ac {label(path)} line {n}: {CROSS_AC.search(line).group(0)}")
-            if MENTION.search(line):
+            bare = BARE_TICKET.findall(LINKED.sub(" ", line))
+            if MENTION.search(line) or bare:
                 report.append(f"rich-mention {label(path)} line {n}: write [ID](<url>)")
         if path == hub_path:
             continue
