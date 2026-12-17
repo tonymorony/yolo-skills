@@ -3,7 +3,7 @@ name: bulletproof-specs
 description: Write or harden a product spec until an adversarial reviewer finds nothing. Use when drafting or revising a spec document, before a spec is pushed or its pull request is opened, or when review comments arrive on a spec. Use also when a design pull request of a spec merges and its build ticket is due.
 ---
 
-A spec is **bulletproof** when a hostile, careful reader finds no gap: every rule is falsifiable, every combination has an outcome, every figure has a formula, every sentence has a source. Reviewers on real spec pull requests found ~160 defects that the author could have found alone. This skill moves that work before the push.
+A spec is **bulletproof** when a hostile, careful reader finds no gap: every rule is falsifiable, every combination has an outcome, every figure has a formula, every sentence has a source. It is also no longer than that needs: a case that one rule already answers gets no row of its own. Reviewers on real spec pull requests found ~160 defects that the author could have found alone. This skill moves that work before the push.
 
 The loop: **ground → grid → slice → draft → red-team → grill → apply → repeat → gate**. Nothing leaves the machine until the gate.
 
@@ -27,7 +27,7 @@ Before any prose, build the **grid** the rules must cover:
 - For each figure that reads more than one input, or more than one record: a **model**, built and run before any rule of that figure. See [`MODEL.md`](MODEL.md).
 - For each **pattern**, a behaviour that more than one screen shows (a failed save, a leave dialog, an empty state): its **places**, every screen and state of this spec and of its siblings that shows it, in the design and in the built product.
 
-Done when: every cell holds an outcome, an open Open Question with its **Until then** outcome, or an out-of-scope line naming where it lives. Every pattern lists its places. Every model passes.
+Done when: every cell holds an outcome, an open Open Question with its **Until then** outcome, an out-of-scope line naming where it lives, or the ID of the net that covers it (step 4, the row test). Every pattern lists its places. Every model passes.
 
 ## 3. Slice
 
@@ -54,6 +54,12 @@ A spec that stores its rules as EARS requirements follows [`EARS.md`](EARS.md): 
 - Every rule is falsifiable: a reader can describe a case that breaks it.
 - A pattern has one rule, in the spec that owns it, with an **Applies to** list of its places by screen and state. A place cites that rule and states only how it differs, with the reason. A change to the pattern then changes one row, and the list shows every place it reaches.
 - A rule states what a user sees or a role decides. A mechanic that no user can observe, such as how an import runs or what a table stores, goes to the build ticket draft.
+- **The row test.** A **net** is a rule that shows the user a result before it takes effect, and lets the user change it there: a review page before a confirm, a preview before a send. Name each net of the spec before you write a case. A case gets a row of its own only when one of these is true:
+  1. No net covers it: the user cannot see the value, or cannot change it, before it takes effect. A row that the net itself needs, such as what the page shows beside a value, stays.
+  2. It is a **guard** case. A wrong outcome shows a person's data to another person, acts with no consent, loses what the user entered (also when the user can see the loss), moves money, cannot be undone, or states a fact about a person that the person cannot see and change before another person sees it.
+  3. A decision of the user in the ledger names this case itself, not only a rule that the case applies.
+
+  Every other case is **left to the net**. Write no row for it, and put no question about it to the user. Record it once in the Open Questions, as a class and never as a list of instances: `Resolved (<date>) — <class of cases> gets no rule of its own; <net rule ID> gives the outcome.` Example of a class: "an amount that the user gives as a range". Each rule keeps one edge case as its example. Two rows that give the same response to inputs that differ only in the user's words are one row, with one example, also when a decision names both. A spec with no net keeps every case: the test then cuts nothing.
 - A rule that asks for a mechanism the conventions do otherwise names that **convention override** in its rationale. The build ticket draft carries the exception.
 - Every number carries its reason in the rationale: why this value and not half or double.
 - Every computed figure has a formula, a tie rule, rounding, bounds and units, plus a worked example with real numbers under the rule.
@@ -67,12 +73,12 @@ Done when: the grid maps onto rule and edge-case IDs with no orphan cell, and no
 
 Draft and red-team one slice at a time. Hand the draft to fresh subagents with no drafting context, so they read it as a reviewer does. Use the prompt in [`RED-TEAM.md`](RED-TEAM.md) and the classes in [`DEFECTS.md`](DEFECTS.md), one subagent per lens, in parallel (with no subagents available, run the lenses one after another in a clean pass):
 
-- **Logic**: missing state, collision, two readings, formula, validation outcome.
+- **Logic**: missing state, collision, two readings, formula, validation outcome, spare row.
 - **Language and links**: term drift, ripple, missed place, overclaim, rule in rationale, ownership.
 - **Outside world**: inference leak, design mismatch, code claim, source claim.
 - **EARS**: no response. This lens reads only the rules and the edge cases.
 
-Triage every finding into one verdict: **defect** (a **material** finding, as `RED-TEAM.md` defines it; fix or ask), **immaterial** (text form or an unlikely race; drop it), **tracked** (an Open Question already holds it; point to it), **design** (a design detail; note it for the designer), or **unsupported** (drop it, with the reason). Verify each defect yourself against the spec text before you keep it.
+Triage every finding into one verdict: **defect** (a **material** finding, as `RED-TEAM.md` defines it; fix or ask), **immaterial** (text form, an unlikely race, or a case left to a net; drop it, and record the class of a net case when no Open Question holds it), **tracked** (an Open Question already holds it; point to it), **design** (a design detail; note it for the designer), or **unsupported** (drop it, with the reason). Verify each defect yourself against the spec text before you keep it.
 
 Write each pass into the **round log**, one line: the slice, the round, the kind of pass (full, changed rules, check), its lenses, the findings, and the defects still open. The gate reads this log.
 
@@ -147,7 +153,7 @@ Done when: one full pass returns zero material defects (only immaterial, tracked
 
 Enter the gate only when no open Open Question blocks the first build, and the round log holds the Done line of step 8 for this slice. With no such line, run the missing pass. When the user wants the gate now, name the missing pass in the first line of the gate.
 
-Show the user the diff, the round log, each step that was skipped or cut short, the list of decisions taken (with dates), the open Open Questions with their **Blocks** and **Until then**, and the ticket drafts (build tickets, design tickets, notes on owning tickets). Then stop. Commit, push, open or update a pull request only after the user says so in plain words, for this change. Keep a spec pull request to documents, and run no setup that changes dependencies; a code or copy change the spec implies goes to a follow-up ticket.
+Show the user the diff, the round log, each step that was skipped or cut short, the list of decisions taken (with dates), each class of cases left to a net, the open Open Questions with their **Blocks** and **Until then**, and the ticket drafts (build tickets, design tickets, notes on owning tickets). Then stop. Commit, push, open or update a pull request only after the user says so in plain words, for this change. Keep a spec pull request to documents, and run no setup that changes dependencies; a code or copy change the spec implies goes to a follow-up ticket.
 
 Done when: the user has said go, revise or stop for this diff. On go, commit and push. On revise, return to step 7.
 

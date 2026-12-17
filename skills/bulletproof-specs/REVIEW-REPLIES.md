@@ -9,6 +9,7 @@ Run the trunk drift check first (`SKILL.md` step 7): a review can last days, and
 - **Defect**: the scenario holds against the spec text. Fix it or ask the user.
 - **Confirmed**: the reviewer asks whether a reading is right, and the text already gives that reading and no other. Reply `Yes.` with the rule ID, and change nothing. A text that a tester can read two ways is a Defect.
 - **Tracked**: an Open Question already holds it. Reply with a pointer to that OQ.
+- **Left to the net**: the case fails the row test (`SKILL.md` step 4). Record its class when no Open Question holds it, and reply with the net rule and that OQ. Add no row. When the reviewer asks again, the user decides.
 - **Design**: a design detail. Reply that the wording or layout is the design's call, and note it for the designer.
 - **Unsupported**: the proposal has no reason, or the reason fails. Reply with a counter-question.
 
@@ -22,7 +23,7 @@ A pushback needs evidence: a cited rule or format convention, the codebase's own
 
 ## Keep the round finite
 
-Every decision taken in review is new spec text, and reviewers then review it. So prefer a new Open Question to a new rule. A proposal that opens a new question becomes a new Open Question with an owner. Change a rule in this pull request only when the comment is a **Defect**. A procedure that no user sees, such as the steps of a test, goes to the draft of its ticket, never into an Open Question cell.
+Every decision taken in review is new spec text, and reviewers then review it. So run the row test before any new row, and prefer a new Open Question to a new rule. A proposal that opens a new question becomes a new Open Question with an owner. Change a rule in this pull request only when the comment is a **Defect**. A procedure that no user sees, such as the steps of a test, goes to the draft of its ticket, never into an Open Question cell.
 
 Measure each batch before you triage it, from the repository root:
 
@@ -52,6 +53,7 @@ Done when: every group has a verdict, every decision is recorded, and the change
 - `Yes.` + the rule ID that says so, for a Confirmed comment.
 - `No change here.` + the reason (rule, convention, counter-example or owner).
 - `New OQ-n asks this for <owner>.`
+- `No new rule here.` + the net rule ID, what the user sees and can change there, and the OQ that records the class.
 - One fix that answers several threads: the same reply in each thread.
 
 A reply states only what the diff or a linked ticket holds. A promise for later becomes spec text, an Open Question or a ticket before the reply goes out.

@@ -109,6 +109,13 @@ A refused input, or a choice the system drops or replaces, with no statement of 
 - Check: for each refusal and each fallback, does the spec state the saved state and where the message shows?
 - Shape: "Does the rest of the position save with that one field left empty?" / "The member picks THB and Home shows SGD, with nothing on the page saying why."
 
+## Spare row
+
+A row for a case that the row test leaves to a net (`SKILL.md` step 4), or a row that repeats the response of another row for other words of the user.
+
+- Check: for each edge case and each rule on a single input, does the outcome say only that the user sees the result and changes it? Does a second row give the same response? Is the case no guard case, and does no decision of the user name it?
+- Shape: "Six edge cases end with 'the member changes the value on the review page'; the rule of that page already says so." / "Two rows show a value beside the words it came from, one for a typed number and one for a number in words."
+
 ## No response
 
 A rule sentence states a constraint or a state, and no response of the system. The builder then decides what the user sees.

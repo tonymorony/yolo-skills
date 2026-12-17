@@ -35,7 +35,7 @@ name that OQ instead of raising it again. End with the list of rule IDs you chec
 
 Lenses:
 
-- **Logic**: Missing state, Collision, Two readings, Formula, Validation outcome. With a model (`MODEL.md`), this lens writes each scenario on a computed figure as inputs of the model, and reports each branch of the model that no rule states.
+- **Logic**: Missing state, Collision, Two readings, Formula, Validation outcome, Spare row. With a model (`MODEL.md`), this lens writes each scenario on a computed figure as inputs of the model, and reports each branch of the model that no rule states.
 - **Language and links**: Term drift, Ripple, Missed place, Overclaim, Rule in rationale, Ownership.
 - **Outside world**: Inference leak, Design mismatch, Code claim, Convention override, Source claim.
 - **Engineer**, for build tickets only: a developer builds and tests each criterion from this ticket alone, with no question back. Check each story: every rule in the hub's scope that the story owns is stated in a criterion, not only listed (`ticket_lint.py` checks the IDs; this lens checks the sentence); each criterion has an observable result; the release switch and hold of the hub are real. Give this lens the hub, the stories, the spec and the merged design.
@@ -53,9 +53,11 @@ A finding is a **defect** only when it is **material**: it changes what a user s
 
 A timing race, such as a save that stops while the next page fails, is material only when it is likely in normal use or loses the user's data.
 
+A case that a net covers is not material, unless it is a guard case or the net itself fails for it (`SKILL.md` step 4, the row test). Name the net rule in place of a finding. A lens then cannot add back a case that the spec left out on purpose.
+
 The text form is not material: the EARS sentence form, the sentence length, the plain-words style, the wording of a rationale, the tidiness of a cross-reference. The lint checks the text form where a script can (`spec_lint.py`, `SKILL.md` step 7). Fix a text-form finding in the pull request only when the lint fails, and never put one in a ticket. A form finding that hides a missing or contradictory behaviour is material, under the class of that behaviour.
 
-"Zero defects" in the stop condition (`SKILL.md` step 8) counts material defects only. A full pass whose findings are all text form or unlikely races returns zero defects.
+"Zero defects" in the stop condition (`SKILL.md` step 8) counts material defects only. A full pass whose findings are all text form, unlikely races or net cases returns zero defects.
 
 After a grill or a batch of review replies, run every lens on the changed rules before the gate. Put the decisions in the prompt. This pass counts as a round under the cap in `SKILL.md` step 8.
 
